@@ -1,0 +1,82 @@
+import React,{useState,useRef} from 'react'
+import {Shell,MessageCircle,ChevronUp,SlidersHorizontal,PenLine,RefreshCw,Map,Navigation,Moon,Radio} from 'lucide-react'
+import {Orbit} from './Orbit'
+import {Shortcuts} from './Shortcuts'
+import {Avatar} from './Island'
+import {Wordmark} from './Sea'
+import {elapsed} from './squareData'
+import './home.css'
+
+const entries=[
+  ['wind',12,52,'晚风来信','3 分钟前','下班后绕了点远路。耳机里刚好放到喜欢的那首歌，海边的路灯也一盏盏亮了。',[[7,'好像也跟着你散了一小段步。'],[0,'想知道耳机里是哪首歌。']]],
+  ['mend',15,31,'给明天的自己','12 分钟前','今天终于把搁置很久的吉他重新调好了音。手指有点疼，但很开心。',[[1,'慢慢来，下次一起合奏吧。']]],
+  ['film',16,46,'睡前碎碎念','19 分钟前','搬到新城市的第三个月，楼下咖啡店的店员终于记住了我。原来归属感可以这么具体。',[[3,'是那句「还是老样子吗」吧。']]],
+  ['roam',20,27,'海边日记','48 分钟前','今天没有拍照。坐在礁石上看完了整场日落，才发现自己很久没有这样发呆了。',[]],
+  ['sound',23,17,'今晚的歌','1 小时前','喜欢独自坐末班车，看窗户上映着的自己。你们有没有一首只在夜里听的歌？',[]]
+]
+function Confession({post,open,reaction={},patch}){
+  const {author,id,own}=post
+  const visit=()=>own?open('own'):open('neighbor',author)
+  const count=post.shells+Number(!!reaction.liked)
+  return <article className="whisper">
+    <header>
+      <button onClick={visit} className="whisper-author"><span><Avatar look={author.look}/></span>
+        <div><b>{author.name}</b><small>{elapsed(post)} · {own?'我的树洞':author.score+'% 同频'}</small></div>
+      </button>
+      <span>#{post.topic}</span>
+    </header>
+    <p>{post.text}</p>
+    <footer>
+      <button aria-label={'共鸣贝壳 '+count} aria-pressed={!!reaction.liked} onClick={()=>patch(id,{liked:!reaction.liked})}><Shell size={17}/>{count||'共鸣'}</button>
+      <button aria-label="留一句纸条" onClick={()=>open('notes',post)}><MessageCircle size={16}/>{post.notes.length+(reaction.notes?.length||0)||'纸条'}</button>
+      <button onClick={visit}><Navigation size={15}/>{own?'我的岛':'去 TA 岛上'}</button>
+    </footer>
+  </article>
+}
+export function Home({all,contacts,feed,open,showMap,filter,goSquare,lit,toggle,patch,reactions,panel}){
+  const [shift,rotate]=useState(0)
+  const [latest,sort]=useState(false)
+  const [reading,read]=useState(false)
+  const page=useRef(),list=useRef()
+  const users=contacts.filter(p=>p.score>=filter.score&&(filter.mood===null||filter.mood===p.mood))
+  const filtered=filter.score||filter.mood!==null
+  const posts=entries.filter(([,i])=>contacts.includes(all[i])).map(([id,i,shells,topic,time,text,notes])=>({
+    id,author:all[i],shells,topic,time,text,notes:notes.filter(([j])=>contacts.includes(all[j]))
+  }))
+  const journals=feed.filter(p=>p.type==='journal')
+  const minutes=p=>p.own?(Date.now()-p.id)/60000:parseInt(p.time,10)*(p.time.includes('小时')?60:1)
+  const stream=[...posts,...journals].sort((a,b)=>latest?minutes(a)-minutes(b):b.shells-a.shells)
+  function go(key){
+    if(key==='journal')return list.current.scrollIntoView({block:'start',behavior:'smooth'})
+    if(key==='voice')return open('voice')
+    goSquare(key==='live'?2:1)
+  }
+  return <section className="home-sea arrive" ref={page} onScroll={e=>{read(list.current.getBoundingClientRect().top<=e.currentTarget.getBoundingClientRect().top+56)}}>
+    <header className="sea-head">
+      <button onClick={showMap} aria-label="群岛地图"><Map size={16}/>群岛地图</button>
+      <Wordmark/>
+      <button aria-pressed={!!filtered} onClick={()=>open('filters')}><SlidersHorizontal size={15}/>筛选</button>
+    </header>
+    <div className="pearl">
+      <Orbit users={users} open={open} paused={!!panel} shift={shift}/>
+      {!users.length&&<button className="orb-empty" onClick={()=>open('filters')}>暂无匹配 · 调整筛选</button>}
+      <div className="sea-stats">
+        <button className="sonar" aria-label={lit?'灯亮 · 放下栈桥':'熄灯 · 收起栈桥'} aria-pressed={lit} onClick={toggle}>{lit?<Radio size={19}/>:<Moon size={17}/>}</button>
+        <span><i/><strong>{users.length}</strong>{filtered?' 位匹配岛友':' 位岛友在线'}</span>
+        <button aria-label="旋转星海，换一批岛友" onClick={()=>rotate(shift+1)}><RefreshCw size={16}/></button>
+      </div>
+    </div>
+    <Shortcuts go={go}/>
+    <section className={'whispers'+(reading?' reading':'')} ref={list}>
+      <div className="whispers-title">
+        <h2>树洞</h2>
+        <button aria-pressed={!latest} onClick={()=>sort(false)}>推荐</button>
+        <button aria-pressed={latest} onClick={()=>sort(true)}>最新</button>
+        {reading&&<button className="back-globe" aria-label="返回同频星海" onClick={()=>page.current.scrollTo({top:0,behavior:'smooth'})}><ChevronUp size={17}/></button>}
+        <button className="write-tree" onClick={()=>open('write')}><PenLine size={14}/>写树洞</button>
+      </div>
+      {stream.map(post=><Confession key={post.id} {...{post,open,patch}} reaction={reactions[post.id]}/>)}
+      <p className="whisper-end">已经听完这片海的故事</p>
+    </section>
+  </section>
+}

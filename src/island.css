@@ -1,0 +1,58 @@
+@keyframes oasis-blink {
+  0%, 48%, 52%, 100% { transform: scaleY(1) }
+  50% { transform: scaleY(.09) }
+}
+@keyframes oasis-surf {
+  0% { transform: scale(.89); opacity: 0 }
+  37% { opacity: .86 }
+  100% { transform: scale(1.04); opacity: 0 }
+}
+@keyframes oasis-flicker {
+  0%,100% { transform: scale(1,1) skewX(0deg) }
+  26% { transform: scale(1.04,.88) skewX(4deg) }
+  65% { transform: scale(.96,1.04) skewX(-3deg) }
+}
+@keyframes oasis-ember {
+  0% { transform: translate(0,0); opacity: 0 }
+  20%,50% { opacity: 1 }
+  100% { transform: translate(4px,-26px); opacity: 0 }
+}
+@keyframes oasis-shimmer {
+  from { opacity: .65 }
+  to { opacity: 1 }
+}
+.oa-jetty {
+  transform-origin: 128px 125px;
+  transition: transform .68s cubic-bezier(.33,.05,.12,1), opacity .55s;
+}
+.oa-jetty.is-raised { transform: translateY(-3px) scale(.25,.1); opacity: 0 }
+.oa-lamp { transition: opacity .5s }
+@media (prefers-reduced-motion: no-preference) {
+  .oa-eyes, .oa-ripple { transform-box: fill-box; transform-origin: center }
+  .oa-eyes { animation: oasis-blink 5.2s ease-in-out infinite }
+  .oa-ripple { animation: oasis-surf 3.8s ease-out infinite }
+  .oa-flame { transform-box: fill-box; transform-origin: center bottom; animation: oasis-flicker 1s ease-in-out infinite }
+  .oa-shine { animation: oasis-shimmer 1.6s ease-in-out alternate infinite }
+  .oa-spark { animation: oasis-ember 2s ease-out infinite }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oa-jetty, .oa-lamp { transition: none }
+}
+@keyframes oa-crane-drift {
+  0%,100% {transform:translate(-2px,0) rotate(-3deg)}
+  50% {transform:translate(3px,-2px) rotate(4deg)}
+}
+@keyframes oa-tail-wag {
+  0%,100% {transform:rotate(-6deg)}
+  45% {transform:rotate(10deg)}
+  80% {transform:rotate(-1deg)}
+}
+@keyframes oa-curious {
+  0%,50%,100% {transform:rotate(0)}
+  58%,77% {transform:rotate(7deg)}
+}
+@media (prefers-reduced-motion: no-preference) {
+  .oa-crane { animation: oa-crane-drift 3.5s ease-in-out infinite }
+  .oa-tail { transform-origin: -7px -9px; animation: oa-tail-wag 2.4s ease-in-out infinite }
+  .oa-pet-face { transform-box: fill-box; transform-origin:center bottom; animation: oa-curious 5.7s ease-in-out infinite }
+}
