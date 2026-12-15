@@ -57,7 +57,7 @@
 .screen .square,.screen .port-page,.screen .me-page,.screen .cr-room,.screen .publisher{
   background:radial-gradient(ellipse 105% 44% at 50% 0%,#1d5c7559,transparent 72%),linear-gradient(180deg,#0e2d44,#0a2134)
 }
-.screen .port-card,.screen .port-card:nth-of-type(2),.screen .me-passport,.screen .me-tile,.screen .cr-panel,.screen .sq-card,.screen .creation-grid button{
+.screen .port-card,.screen .port-card:nth-of-type(2),.screen .me-passport,.screen .me-tile,.screen .cr-panel,.screen .sq-card{
   box-shadow:inset 0 1px 0 #ffffff1c,0 10px 26px #0313244d;
   border:1px solid #a8e8ea21;
   border-radius:20px;
@@ -152,3 +152,54 @@
 .me-first small{font-size:12px;color:#a9c8d8;margin-top:7px;display:block}
 .me-first>svg{position:absolute;inset-inline-end:15px;top:38%;color:#c2e0ee}
 @media(max-width:360px){.me-cover>div{inset-inline-end:-14%}.me-passport .me-tokens span{font-size:10px;padding:3px}.me-page .me-name{inset-inline:14px}}
+
+/* Preserve colour at tab scale and give the active symbol a small lift. */
+.screen .tabbar{background:#0c2337;padding-top:9px;box-shadow:0 -3px 16px #04162945}
+.tabbar button{height:50px;gap:3px;font-size:11.5px;line-height:16px}
+.tabbar .tide-icon{width:32px;height:32px;opacity:.87;filter:saturate(.79) drop-shadow(0 2px 2px #020b204a);transition:transform .22s,filter .22s}
+.tabbar button[aria-current] .tide-icon{transform:translateY(-2px) scale(1.09);opacity:1;filter:drop-shadow(0 3px 6px #3ef4d73d)}
+.tabbar .tab-unread{top:1px;inset-inline-start:calc(50% + 9px);width:9px;height:9px;background:#ff806a;box-shadow:0 0 0 2px #0c2337}
+.tabbar .nav-face{height:29px;width:29px;margin-bottom:2px}
+
+/* Boarding pass and account gates */
+.return-brand .wordmark{width:78px}
+.screen .night{background:radial-gradient(ellipse 115% 54% at 50% 26%,#1b5169,transparent 87%),linear-gradient(#0c1d37,#092338 66%,#09192b)}
+.splash .brand{top:11%}
+.splash .brand-sub{margin-top:6px}
+.splash .invitation h1{letter-spacing:.03em}
+.splash .invitation p{letter-spacing:.035em}
+.splash .primary,.auth .primary,.jy-page .primary{border-radius:19px;min-height:52px}
+.splash .login-link b{color:#87fae5}
+.auth{padding-inline:20px}
+.auth .auth-stage{margin:0 auto 10px;height:clamp(125px,25vh,220px)}
+.auth .auth-isle{width:100%;height:100%;max-width:350px}
+.auth .glass{padding:21px 19px 18px;background:linear-gradient(152deg,#193d56ef,#0d253be6 76%);border:1px solid #abf1fc25;border-radius:26px}
+.auth .heading{font-size:23px;font-weight:680;letter-spacing:.01em}
+.auth .channel{border:0;background:#071a2b80}
+.auth .channel button[aria-pressed=true]{background:#225063;color:#91faed}
+.auth .field-row,.auth .entry-field{background:#071a2ba8}
+.auth .field-row input::placeholder,.auth .entry-field::placeholder{color:#99b4c9}
+.auth .guard{margin:17px 0;line-height:1.7}
+.auth .guard-box{margin-top:2px}
+.auth .provider svg{background:linear-gradient(140deg,#2b526c,#152d48);box-shadow:inset 0 1px 1px #ffffff38,0 5px 9px #020e222e}
+.auth .or-line{margin-block:17px}
+.auth .primary{min-height:48px}
+.tide-rays{opacity:.33;animation:sweep-tide 4.8s ease-in-out infinite alternate}
+@keyframes sweep-tide{from{transform:skewY(-7deg) scaleY(.65)}to{transform:skewY(6deg)}}
+.tutorial-art{width:51px;position:absolute;inset-inline-end:17px;top:33px;filter:drop-shadow(1px 4px 4px #03122a40)}
+.tut-box h2{padding-inline-end:50px;font-size:19px}
+@media(max-width:360px){
+  .auth{padding-inline:13px}
+  .auth .glass{padding:17px 15px}
+  .tut-box h2{font-size:17px}
+  .tutorial-art{width:43px}
+}
+@media(max-height:705px) and (max-width:560px){
+  .auth .auth-stage{height:119px}
+  .auth .or-line{margin-block:9px}
+  .auth .guard{margin-block:10px}
+  .splash .brand{top:12%}
+  .splash .wordmark{width:43%}
+  .splash .invitation .primary{min-height:46px}
+}
+@media(prefers-reduced-motion:reduce){.tide-rays{animation:none}}

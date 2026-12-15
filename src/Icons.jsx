@@ -4,78 +4,6 @@ function usePrefix(tag){
   return tag+useId().replace(/[^a-zA-Z0-9_-]/g,'')
 }
 
-export function TabIslandIcon({active,className}){
-  const p=usePrefix('ti')
-  return <svg className={className} viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-    <defs>
-      <radialGradient id={p+'w'} cx=".45" cy=".35" r=".7">
-        <stop stopColor={active?'#7af5e8':'#5bb7c4'}/><stop offset="1" stopColor={active?'#178a9c':'#234d68'}/>
-      </radialGradient>
-      <linearGradient id={p+'g'} x2="0" y2="1">
-        <stop stopColor={active?'#8ee862':'#619c68'}/><stop offset="1" stopColor={active?'#389943':'#315f4a'}/>
-      </linearGradient>
-      <linearGradient id={p+'s'} x2="0" y2="1">
-        <stop stopColor={active?'#ffe8ad':'#c9b798'}/><stop offset="1" stopColor={active?'#e0a55c':'#8a7860'}/>
-      </linearGradient>
-    </defs>
-    <ellipse cx="16" cy="24.5" rx="13" ry="4.6" fill={`url(#${p}w)`} opacity={active?1:.72}/>
-    <ellipse cx="16" cy="24.2" rx="11.2" ry="3.4" fill="none" stroke={active?'#c8fff7':'#8ec8d4'} strokeWidth=".9" strokeDasharray="10 4 6 3" opacity=".75"/>
-    <path d="M6.5 23.2Q9 18 16 17.5Q23 18 25.5 23.2Q22 25.8 16 25.8Q10 25.8 6.5 23.2Z" fill={`url(#${p}s)`}/>
-    <path d="M8.5 21.8Q10.8 15.8 16 15.4Q21.2 15.8 23.5 21.8Q19.5 23.5 16 23.5Q12.5 23.5 8.5 21.8Z" fill={`url(#${p}g)`}/>
-    <path d="M13 18.8Q13.4 13.5 11.4 9.5" stroke={active?'#b9733b':'#7e5d45'} strokeWidth="2.3" strokeLinecap="round" fill="none"/>
-    <path d="M11.3 9.5Q7 7.6 4.8 11.5Q8.4 10.6 11.3 9.5ZM11.3 9.5Q10.5 5.3 15.6 5.6Q13.1 7.8 11.3 9.5ZM11.3 9.5Q15.8 8.3 17.6 12.2Q14.2 11.1 11.3 9.5Z" fill={active?'#6cd65b':'#558c5f'}/>
-    <path d="M19.8 19.6L20.8 10.8H23.6L24.6 19.6Z" fill={active?'#fff4dc':'#cad6e0'}/>
-    <path d="M20.3 14.5H24.1L24.3 16.6H20.1Z" fill={active?'#ef6348':'#9c625b'}/>
-    <path d="M19.6 10.8Q22.2 7.5 24.8 10.8Z" fill={active?'#e8563d':'#8f5752'}/>
-    {active&&<circle cx="22.2" cy="11.6" r="2.6" fill="#ffe68c" opacity=".85"/>}
-  </svg>
-}
-
-export function TabSquareIcon({active,className}){
-  const p=usePrefix('ts')
-  return <svg className={className} viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-    <defs>
-      <radialGradient id={p+'b'} cx=".32" cy=".24" r=".78">
-        <stop stopColor={active?'#b8fff5':'#9ec4d8'}/><stop offset=".55" stopColor={active?'#38c9c2':'#4e7a96'}/><stop offset="1" stopColor={active?'#126182':'#223c54'}/>
-      </radialGradient>
-    </defs>
-    <circle cx="16" cy="16" r="11.2" fill={`url(#${p}b)`} stroke={active?'#d4fff8':'#8db3ca'} strokeWidth="1.2"/>
-    <ellipse cx="16" cy="16" rx="14.2" ry="4.6" transform="rotate(-24 16 16)" fill="none" stroke={active?'#ffe399':'#9cb9cd'} strokeWidth="1.7" strokeLinecap="round" strokeDasharray="24 8"/>
-    <path d="M16 8.5L18.4 13.8L23.5 16L18.4 18.2L16 23.5L13.6 18.2L8.5 16L13.6 13.8Z" fill={active?'#fff6d1':'#d8e7f2'}/>
-    <circle cx="16" cy="16" r="2" fill={active?'#f07352':'#5b7f98'}/>
-  </svg>
-}
-
-export function TabPublishIcon({className}){
-  const p=usePrefix('tp')
-  return <svg className={className} viewBox="0 0 44 44" width="34" height="34" aria-hidden="true">
-    <defs>
-      <linearGradient id={p+'c'} x2="0" y2="1">
-        <stop stopColor="#fff8d6"/><stop offset=".5" stopColor="#ffd17a"/><stop offset="1" stopColor="#ee7f46"/>
-      </linearGradient>
-    </defs>
-    <path d="M16 12C16 7 28 7 28 12" fill="none" stroke="#18434a" strokeWidth="2.4" strokeLinecap="round"/>
-    <rect x="12" y="12" width="20" height="4" rx="2" fill="#1b4d54"/>
-    <path d="M13 16H31Q36 24 31 32H13Q8 24 13 16Z" fill={`url(#${p}c)`} stroke="#19464d" strokeWidth="1.8" strokeLinejoin="round"/>
-    <rect x="13.5" y="32" width="17" height="3.8" rx="1.9" fill="#1b4d54"/>
-    <path d="M22 19.5V28.5M17.5 24H26.5" stroke="#11363d" strokeWidth="2.8" strokeLinecap="round"/>
-  </svg>
-}
-
-export function TabChatIcon({active,className}){
-  const p=usePrefix('tc')
-  return <svg className={className} viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-    <defs>
-      <linearGradient id={p+'m'} x1=".15" y1=".1" x2=".9" y2=".95">
-        <stop stopColor={active?'#9ff8ea':'#8fb5ca'}/><stop offset=".55" stopColor={active?'#3ac5bc':'#527c96'}/><stop offset="1" stopColor={active?'#1a7c96':'#2c4b64'}/>
-      </linearGradient>
-    </defs>
-    <path d="M6 14.5C6 9 10.6 5.5 16.5 5.5C22.6 5.5 27 9.1 27 14.5C27 19.8 22.6 23.4 16.5 23.4C14.7 23.4 13 23 11.5 22.3L6.6 25.2L8 20.3C6.7 18.7 6 16.7 6 14.5Z" fill={`url(#${p}m)`} stroke={active?'#d9fff8':'#98b9ce'} strokeWidth="1.15" strokeLinejoin="round"/>
-    <path d="M11.5 14.2L16.5 10.8L21.6 14.2L16.5 16.5Z" fill={active?'#fff4cc':'#dbe8f2'}/>
-    <path d="M12.3 15.2L16.5 17.4L20.8 15.2L19.4 18.3H13.7Z" fill={active?'#ffd280':'#aec5d6'}/>
-  </svg>
-}
-
 export function MiniLighthouseIcon({lit=true,size=20}){
   const p=usePrefix('ml')
   return <svg viewBox="0 0 28 28" width={size} height={size} aria-hidden="true">
@@ -128,26 +56,6 @@ export function WeatherBadgeIcon({mode='sunny',size=16}){
     <defs><radialGradient id={p+'m'} cx=".3" cy=".25"><stop stopColor="#fffce0"/><stop offset=".7" stopColor="#ffd97d"/><stop offset="1" stopColor="#e69d45"/></radialGradient></defs>
     <path d="M16.5 14.6A6.8 6.8 0 0 1 9.4 5.4A7.4 7.4 0 1 0 18.6 15A6.7 6.7 0 0 1 16.5 14.6Z" fill={`url(#${p}m)`}/>
     <circle cx="17.5" cy="6.2" r="1.2" fill="#fff7c2"/><circle cx="20" cy="9.5" r=".8" fill="#b8eaff"/>
-  </svg>
-}
-
-export function TabPartyIcon({active,className}){
-  const p=usePrefix('tpt')
-  return <svg className={className} viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
-    <defs>
-      <radialGradient id={p+'fl'} cx=".45" cy=".35" r=".7">
-        <stop stopColor={active?'#fff7a8':'#dbe6ee'}/><stop offset=".5" stopColor={active?'#ffa63d':'#8fa8ba'}/><stop offset="1" stopColor={active?'#e84f35':'#4e6a7e'}/>
-      </radialGradient>
-      <linearGradient id={p+'lg'} x2="1" y2="1">
-        <stop stopColor={active?'#c47c45':'#6f8494'}/><stop offset="1" stopColor={active?'#6e3b22':'#3b5060'}/>
-      </linearGradient>
-    </defs>
-    {active&&<ellipse cx="16" cy="22" rx="12" ry="5" fill="#ff9e3d" opacity=".28"/>}
-    <path d="M7 24.5L25 20.5M7 20.5L25 24.5" stroke={`url(#${p}lg)`} strokeWidth="3.4" strokeLinecap="round"/>
-    <path d="M16 5.5C21.5 10.2 24.2 15.2 22.8 19.6C21.5 23.2 18.8 24.6 16 24.6C13.2 24.6 10.5 23.2 9.2 19.6C7.8 15.2 10.5 10.2 16 5.5Z" fill={`url(#${p}fl)`}/>
-    <path d="M16 11.8C18.6 14.6 19.6 17.5 18.8 20.2C18.2 21.8 17.1 22.6 16 22.6C14.9 22.6 13.8 21.8 13.2 20.2C12.4 17.5 13.4 14.6 16 11.8Z" fill={active?'#fff7bd':'#e4eef5'}/>
-    <circle cx="9" cy="11" r="1.3" fill={active?'#ffe48f':'#8faab8'}/>
-    <circle cx="23.5" cy="9.5" r="1.1" fill={active?'#8af7e8':'#8faab8'}/>
   </svg>
 }
 

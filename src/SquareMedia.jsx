@@ -1,5 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react'
-import {Play,Pause,Square,Heart,Stars,Sun,Moon,Globe2,Sparkles,TreePalm,Check} from 'lucide-react'
+import {Lock,Play,Pause,Square,Heart,Stars,Sun,Moon,Globe2,Sparkles,TreePalm,Check} from 'lucide-react'
 import {Glint} from './Sea'
 import {breeze} from './breeze'
 import {playRecord} from './music'
@@ -7,7 +7,7 @@ import {Sleeve,DiarySky} from './SquareArt'
 import {Charm} from './Journey'
 import {records,goods,audiences,audienceLine,audienceFor} from './squareData'
 
-export const scopeIcons={sea:Globe2,current:Sparkles,friends:TreePalm}
+export const scopeIcons={private:Lock,sea:Globe2,current:Sparkles,friends:TreePalm}
 export const stickers=[
   [Sun,'开心','#ffcb6e'],[Heart,'想念','#ffad9e'],[Moon,'好梦','#ccd6ff'],[Stars,'期待','#86e6d7'],
 ]
@@ -104,11 +104,11 @@ export function VoiceStrip({post,player}){
     <span className="tabular-nums" dir="ltr">{Math.max(1,Math.ceil(duration-elapsed))}″</span>
   </button>
 }
-export function VoiceBody({post,player}){
+export function VoiceBody({post,player,children}){
   const [full,expand]=useState(false)
   return <div className="wind-body">
     <VoiceStrip post={post} player={player}/>
-    {post.own?<p className="wind-text">{post.text}</p>:<button className="wind-text text-start" onClick={()=>expand(!full)} aria-expanded={full}>
+    {post.own?children:<button className="wind-text text-start" onClick={()=>expand(!full)} aria-expanded={full}>
       <span>{full?'全文':'字幕'}</span>{full?breeze.text:post.text}
     </button>}
   </div>

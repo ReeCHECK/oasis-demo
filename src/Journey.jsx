@@ -1,7 +1,8 @@
 import {quickChange} from './Hayyo'
 import React, { useId } from 'react'
 import { ArrowRight, Check, ScanFace } from 'lucide-react'
-import { Island, skinColors } from './Island'
+import {TideIcon,Lagoon} from './TideArt'
+import { skinColors } from './Island'
 import { colors, interests } from './data'
 import './journey.css'
 
@@ -51,103 +52,6 @@ function SkyStars({wide = false}) {
 }
 
 // Each shore is a full-bleed atmospheric 3D-lit diorama card.
-function Shore({index}) {
-  const uid = useId().replace(/:/g, '')
-  const paint = id => `url(#${uid}${id})`
-  const [skyTop, skyMid, sandTop, sandBot, glow] = [
-    ['#132245', '#d97a5b', '#e29e6f', '#362328', '#ff9838'],
-    ['#102447', '#387f94', '#dfab78', '#2c3045', '#ffd78e'],
-    ['#122449', '#3f628c', '#b78b6b', '#23283d', '#ffba52'],
-    ['#141e44', '#4d5b93', '#d0d2cc', '#1e2c44', '#7bfef0'],
-  ][index]
-  return <svg viewBox="0 0 164 176" preserveAspectRatio="xMidYMid slice" className="jy-shore-art" aria-hidden="true">
-    <defs>
-      <linearGradient id={uid+'sky'} x2="0" y2="1">
-        <stop offset="0" stopColor="#0b1530"/><stop offset=".26" stopColor={skyTop}/><stop offset=".5" stopColor={skyMid}/><stop offset=".51" stopColor="#1b7f92"/><stop offset=".72" stopColor="#10394f"/><stop offset="1" stopColor="#091529"/>
-      </linearGradient>
-      <linearGradient id={uid+'shore'} x2="0" y2="1">
-        <stop offset="0" stopColor={sandTop}/><stop offset=".55" stopColor={sandBot}/><stop offset="1" stopColor="#091224"/>
-      </linearGradient>
-      <radialGradient id={uid+'glow'}><stop stopColor={glow}/><stop offset=".45" stopColor={glow} stopOpacity=".38"/><stop offset="1" stopColor={glow} stopOpacity="0"/></radialGradient>
-      <linearGradient id={uid+'log'} x1="0" y1="0" x2="0" y2="1">
-        <stop stopColor="#e89b62"/><stop offset=".45" stopColor="#945036"/><stop offset="1" stopColor="#45231e"/>
-      </linearGradient>
-      <linearGradient id={uid+'glassPane'} x1="0" y1="0" x2="1" y2="1">
-        <stop stopColor="#fff8d6" stopOpacity=".58"/><stop offset=".5" stopColor="#8ef7ec" stopOpacity=".18"/><stop offset="1" stopColor="#ffca7d" stopOpacity=".32"/>
-      </linearGradient>
-    </defs>
-    <path fill={paint('sky')} d="M0 0H164V176H0Z"/>
-    <SkyStars />
-    <path fill="#182d49" opacity=".62" d="M0 44Q23 45 32 56L54 62Q61 54 66 60T92 64Q116 62 131 53T164 43V66H0Z"/>
-    <path d="M0 56Q22 54 47 64H102Q138 50 164 54V67H0Z" fill="#0e3349"/>
-    <g stroke="#85fff2" strokeLinecap="round">
-      {Array.from({length: 30}, (_, i) => <path key={i} strokeWidth={.5 + (i%3) * .33} opacity={(i%4+1)*.16} d={`M${(i*27.1)%165} ${66 + (i*i*3.7)%34}h${i%10 + 3}`}/>)}
-    </g>
-    {index !== 3 && <path d="M-4 90Q74 71 170 87L170 176H-4Z" fill={paint('shore')}/>}
-    {index < 2 && <>
-      <Palm x={10} y={88} scale={.78}/>
-      <Palm x={160} y={88} scale={.62} flip/>
-      <path d="M20 42Q83 80 148 39" stroke="#463132" strokeWidth="1" fill="none" opacity=".75"/>
-      {Array.from({length: 9}, (_, i) => {
-        const x = 26 + i * 14, y = 62 - ((x - 83)/14)**2 * 1.06
-        return <g key={i}><circle cx={x} cy={y} r="10" fill={paint('glow')}/><circle cx={x} cy={y} r="1.7" fill="#fff9cf"/></g>
-      })}
-    </>}
-    {index === 0 && <>
-      <ellipse cx="82" cy="94" rx="64" ry="22" fill={paint('glow')} opacity=".85"/>
-      <circle cx="82" cy="70" r="44" fill={paint('glow')} className="jy-glint"/>
-      <g>
-        <path d="M22 86 Q20 82 26 81 L54 91 Q57 93 53 97 L24 89 Z" fill={paint('log')}/>
-        <path d="M142 86 Q144 82 138 81 L110 91 Q107 93 111 97 L140 89 Z" fill={paint('log')}/>
-        <ellipse cx="53" cy="94" rx="2.6" ry="3.4" fill="#d98952"/>
-        <ellipse cx="111" cy="94" rx="2.6" ry="3.4" fill="#d98952"/>
-        <path d="M64 84L96 93M98 84L66 93" stroke="#532d25" strokeWidth="6" strokeLinecap="round"/>
-      </g>
-      <path fill="#ff7326" d="M66 79Q65 71 67 67Q69 72 73 72C67 59 85 57 78 39C96 49 91 63 87 68Q93 66 94 59C109 86 73 98 66 79"/>
-      <path fill="#ffd563" d="M73 83Q69 79 72 73L76 76Q74 68 83 57Q83 67 89 73C96 87 79 89 73 83"/>
-      <path fill="#fff8cb" d="M78 84Q75 80 82 72Q82 77 85 80Q88 85 78 84"/>
-      <g fill="#ffe194"><circle cx="70" cy="46" r="1.6"/><circle cx="91" cy="36" r="1.2"/><circle cx="76" cy="27" r="1"/></g>
-    </>}
-    {index === 1 && <>
-      <circle cx="82" cy="71" r="46" fill={paint('glow')} opacity=".62"/>
-      <ellipse cx="75" cy="96" rx="26" ry="4.5" fill="#121828" opacity=".52"/>
-      <g transform="translate(47 22) scale(.96)"><CharmArt number={8}/></g>
-      <path d="M48 61V46L63 43V56M48 49L63 46M111 72V60Q117 64 117 68" fill="none" stroke="#ffe7ad" strokeWidth="1.9" strokeLinecap="round"/>
-      <g fill="#ffe7ad"><ellipse cx="45" cy="61" rx="4.2" ry="3"/><ellipse cx="60" cy="56" rx="4.2" ry="3"/><ellipse cx="108" cy="72" rx="4.2" ry="3"/></g>
-    </>}
-    {index === 2 && <>
-      <Palm x={2} y={89} scale={.68}/>
-      <Palm x={165} y={91} scale={.72} flip/>
-      <path d="M67 86L97 86L129 144H33Z" fill={paint('shore')}/>
-      <path d="M66 91H98M62 96H102M59 101H105M54 107H110" stroke="#36282a" opacity=".55" strokeWidth="2"/>
-      <path d="M38 83H126V89H38Z" fill="#5e3c38"/>
-      <path d="M46 49H118V83H46Z" fill={paint('glassPane')}/>
-      <circle className="jy-glint" cx="82" cy="70" r="38" fill={paint('glow')}/>
-      <path d="M62 79H102V83H62Z" fill="#facb88"/>
-      <path d="M42 48H122M46 48V84M118 48V84M64 48V81M100 48V81M82 33V58" stroke="#7c4b3d" strokeWidth="3" strokeLinecap="round"/>
-      <path d="M44 48Q48 58 47 69Q51 77 47 84H60L53 70Q65 59 65 48M120 48Q116 58 117 69Q113 77 117 84H104L111 70Q99 59 99 48" fill="#fff0cc" opacity=".92"/>
-      <path d="M33 49Q51 37 82 21Q108 35 131 49" fill="#c78a5d"/>
-      <path d="M33 49Q53 38 82 21L62 49M99 49L82 21L131 49" fill="#815141"/>
-      <path d="M34 49H130L119 52H45Z" fill="#ffd288"/>
-      <rect x="75.5" y="57" width="13" height="15" rx="4.5" fill="#fff9cf" stroke="#d48942" strokeWidth="1.6"/>
-      <circle cx="82" cy="64" r="3.5" fill="#ffffff"/>
-    </>}
-    {index === 3 && <>
-      <circle cx="71" cy="33" r="36" fill={paint('glow')} opacity=".58"/>
-      <path fill="#fff5cc" d="M75 18A15 15 0 1 0 84 41A14 14 0 0 1 75 18"/>
-      <path stroke="#ccfff7" opacity=".88" strokeLinecap="round" d="M64 68H78M67 71H82M61 74H75M54 78H78M62 82H79M64 85H74M49 90H72M60 95H77"/>
-      <path d="M165 71Q100 79 86 96Q76 114 8 114L0 176H165Z" fill={paint('shore')}/>
-      <path d="M165 71Q100 79 86 96Q76 114 8 114" fill="none" stroke="#64f4e4" strokeWidth="5" opacity=".52"/>
-      <path d="M165 71Q100 79 86 96Q76 114 8 114" fill="none" stroke="#e4fffb" strokeWidth="1.6"/>
-      <Palm x={160} y={84} scale={.74} flip/>
-      <g fill="#454a5c" opacity=".6" transform="rotate(28 110 93)">
-        {Array.from({length: 7},(_,i)=><ellipse key={i} cx={126-i*5} cy={74 + i * 6 + (i%2)*3} rx={1+i*.1} ry={1.6+i*.22}/>)}
-      </g>
-    </>}
-  </svg>
-}
-
-// Unified 3D clay/glass icon artwork (consistent top-left key light, specular highlights, soft AO, no harsh dark strokes).
 function CharmArt({number}) {
   const uid = useId().replace(/:/g, '')
   const g = k => `url(#${uid}${k})`
@@ -354,11 +258,13 @@ function Checkbox({active}) {
 
 function ChooseShore({me, update}) {
   return <>
-    <p className="jy-note">夜航船靠近一片荧光海湾，远处传来不同的声音，</p>
+    <p className="jy-note">夜航船驶近荧光海湾，岸边传来不同的声音。</p>
     <h1>你会把船划向哪里？</h1>
     <div className="jy-shores">
       {shores.map(([name, sub], index) => <button key={name} onClick={() => update({social:index})} aria-pressed={me.social === index}>
-        <Shore index={index}/>
+        <div className="shore-emblem">
+          {index===1?<Charm number={8}/>:<TideIcon kind={['live',null,'tent','journal'][index]}/>}
+        </div>
         <Checkbox active={me.social === index}/>
         <span className="jy-caption"><b>{name}</b><small>{sub}</small></span>
       </button>)}
@@ -391,8 +297,8 @@ function ChooseCharms({me, update, notify}) {
       </span>)}
     </div>
     <div className="jy-charms">
-      {interests.map((name, i) => <button key={name} onClick={() => toggle(i)} aria-pressed={choices.includes(i)}>
-        <Charm number={i}/><span>{name}</span>
+      {interests.map((name, i) => <button key={name} aria-label={name} onClick={() => toggle(i)} aria-pressed={choices.includes(i)}>
+        <Charm number={i}/><span>{name.replace(' / ','/')}</span>
         {choices.includes(i) && <Checkbox active/>}
       </button>)}
     </div>
@@ -404,7 +310,7 @@ function ChooseTide({me, update}) {
   return <>
     <h1>今晚，点亮哪盏灯？</h1>
     <p className="jy-note">选一种灯塔心情色，让同频的旅人找到你</p>
-    <Beacon mood={me.mood}/>
+    <Lagoon light={colors[me.mood]} className="jy-beacon"/>
     <div className="jy-tides">
       {tides.map(([name, label], i) => <button key={name} aria-pressed={me.mood === i}
         onClick={() => update({mood:i})} style={{'--tide':colors[i]}}>
@@ -430,7 +336,7 @@ function Workshop({me, update, customize}) {
     <h1>{me.title}</h1>
     <div className="jy-rank">{me.persona} · 同频磁场已校准</div>
     <div className="jy-island">
-      <Island look={me.look} variant={me.social} mood={color} decor={me.decor} className="jy-preview"/>
+      <Lagoon look={me.look} variant={me.social} light={color} className="jy-preview"/>
       <button className="hy-open" onClick={customize}><ScanFace size={16}/>精细捏脸</button>
     </div>
     <div className="jy-wardrobe">
@@ -459,8 +365,8 @@ export function Journey({page, customize, me, update, next, notify}) {
   return <section key={page} className={'jy-screen jy-page-' + page + ' flex-1 min-h-0 overflow-y-auto'}>
     <div className="jy-page">
       {page < 4 && <div className="jy-progress">
-        <span>迷雾航行</span><b dir="ltr">0{page} / 03</b>
-        <span className="sr-only">{steps[page]}</span>
+        <span>{steps[page]}</span><b dir="ltr">0{page} / 03</b>
+
       </div>}
       <Screen customize={customize} me={me} update={update} notify={notify}/>
       <button className="primary" disabled={!ready} onClick={() => next()}>

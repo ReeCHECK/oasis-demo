@@ -308,3 +308,59 @@
 @media (prefers-reduced-motion: reduce) {
   .jy-screen *, .jy-screen .jy-tick, .jy-screen .jy-hung > svg { animation: none !important; transition: none !important; }
 }
+
+/* The same soft-lit objects appear on the deck and on the island. */
+.jy-page{padding-inline:20px;padding-bottom:var(--safe)}
+.jy-page-1 .jy-note{order:2;margin:8px 0 0}
+.jy-page-1 .jy-shores,.jy-page-1 .jy-fortune,.jy-page-1 .primary{order:3}
+.jy-page h1{letter-spacing:.015em}
+.jy-page .jy-progress{font-weight:600;letter-spacing:.08em;margin-bottom:13px}
+.jy-page .jy-shores{max-height:445px;gap:14px}
+.jy-shores button:nth-child(1){--glow:#fd8856;--shade:#422938}
+.jy-shores button:nth-child(2){--glow:#58e0db;--shade:#0f3847}
+.jy-shores button:nth-child(3){--glow:#68b9ff;--shade:#163461}
+.jy-shores button:nth-child(4){--glow:#b994ff;--shade:#27264c}
+.jy-shores>button[aria-pressed]{
+  background:radial-gradient(ellipse 85% 75% at 50% 15%,color-mix(in srgb,var(--glow) 36%,transparent),transparent),
+    linear-gradient(165deg,var(--shade),#102339);
+  border-color:color-mix(in srgb,var(--glow) 35%,transparent)
+}
+.jy-shores>button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold),0 6px 18px #020d2690}
+.shore-emblem{display:grid;place-items:center;min-height:0;flex:1;position:relative}
+.shore-emblem:before{content:'';position:absolute;bottom:6%;width:58%;height:11%;border-radius:60%;background:radial-gradient(ellipse,#03112c75,transparent 70%)}
+.shore-emblem svg{position:absolute;max-width:65%;height:76%;filter:drop-shadow(0 6px 6px #06052344);transition:transform .3s}
+.jy-shores button[aria-pressed=true] svg:not(.lucide-check){transform:scale(1.07) translateY(-4%)}
+.jy-caption{background:none;padding:0 5px 18px}
+.jy-caption b{letter-spacing:0}
+.jy-page .jy-rope{margin-block:22px 25px}
+.jy-page .jy-charms{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));max-height:265px;flex:1 0 202px;gap:9px}
+.jy-page .jy-charms button{min-width:0;padding:5px 0;flex-direction:column;justify-content:center;font-size:12px;white-space:nowrap;gap:9px;border-radius:20px}
+.jy-charms button>svg{width:70%;height:auto;max-height:55%}
+.jy-page .jy-charms .jy-tick{top:4px;inset-inline-end:4px}
+.jy-page-2 .jy-fortune{margin-bottom:auto;min-height:54px}
+.jy-page .jy-row button[aria-pressed=true]:not(.jy-skin button){background:linear-gradient(165deg,#335b66,#184c5a);color:#93ffea;border-color:#60edd4a8}
+.jy-screen .jy-preview{width:100%}
+.jy-page .jy-island{margin-bottom:6px}
+.jy-page .jy-tides button{border-radius:18px}
+@container(max-width:355px){
+  .jy-page{padding-inline:14px}
+  .jy-page .jy-charms{gap:6px}
+  .jy-page .jy-charms button{font-size:11px}
+  .jy-page .jy-shores{gap:9px}
+  .jy-caption small{font-size:10.5px}
+  .jy-page .jy-row button[aria-pressed]{font-size:11px}
+}
+
+/* Keep the three quiz actions on screen on compact devices. */
+@media (max-height:680px) and (max-width:560px){
+  .jy-page{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .jy-page .jy-progress{margin-bottom:7px}
+  .jy-page .jy-shores{margin-top:10px;flex-basis:270px}
+  .jy-caption{padding-bottom:10px}
+  .jy-page .jy-rope{height:84px;margin-block:3px 14px}
+  .jy-page .jy-charms{flex-basis:178px}
+  .jy-page .jy-fortune{min-height:36px}
+  .jy-page .jy-beacon{height:106px;flex-basis:106px;margin-block:0 8px}
+  .jy-page .jy-tides{flex-basis:202px;gap:7px;margin-bottom:12px}
+  .jy-page .primary{min-height:46px}
+}

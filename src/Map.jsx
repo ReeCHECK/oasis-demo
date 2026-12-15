@@ -4,6 +4,7 @@ import {DioramaIsland,DioramaPartyIsland,resolveIslandTheme} from './DioramaIsla
 import {WEATHER_BG} from './dioramaAssets'
 import {MiniLighthouseIcon,Compass3DIcon,WeatherBadgeIcon,PaperBoat3DIcon} from './Icons'
 import {Lantern,scatter} from './Sea'
+import {TideIcon} from './TideArt'
 import {Dots} from './Entry'
 import {colors,freshFilter,moods} from './data'
 import './map.css'
@@ -196,7 +197,7 @@ function Tutorial({finish,step,advance}){
   return <div className={'tutorial show-'+step} role="dialog" aria-label="开岛引导" key={step}>
     <div className="tut-box" onClick={step<2?advance:undefined}>
       <div className="mb-3 flex items-center justify-between">
-        <Dots step={4}/><span className="text-xs text-[#ffe3a3]">{step+1} / 3</span>
+        <Dots step={4}/><TideIcon className="tutorial-art" kind={['lantern','chat','island'][step]}/><span className="text-xs text-[#ffe3a3]">{step+1} / 3</span>
       </div>
       <h2 className="heading">{['你的灯塔，你来掌灯','让一只纸船替你问好','星海已为你点亮'][step]}</h2>
       {step<2?<button className="text-start" ref={btn}>
@@ -212,7 +213,7 @@ export function Filters({filter,apply,map}) {
   const [draft,setDraft]=useState(filter)
   return <div>
     <h2 className="heading">筛选海岛</h2>
-    <p className="note mt-2">{map?'符合条件的岛屿会在海图上亮起':'星球上只显示符合条件的岛友'}</p>
+    <p className="note mt-2">{map?'符合条件的岛屿会在海图上亮起':'附近只显示符合条件的岛友'}</p>
     <h3 className="my-4">同频度</h3>
     <div className="filter-choices">{[0,85,90].map(n=><button key={n} aria-pressed={draft.score===n} onClick={()=>setDraft({...draft,score:n})}>{n?n+'% 以上':'不限'}</button>)}</div>
     <h3 className="my-4">灯塔心情色</h3>

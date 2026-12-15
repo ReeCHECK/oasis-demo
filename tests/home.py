@@ -1,4 +1,4 @@
-"""Orbit, scroll, shortcuts and shared tree-hole interactions in the local HTML."""
+"""Island hub, scroll, shortcuts and shared tree-hole interactions in the local HTML."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 
@@ -17,21 +17,15 @@ def check_home(b):
     p.goto(URL)
     tap('直接登录')
     tap('Google')
-    stars=p.locator('.drifter')
-    expect(stars).to_have_count(27)
-    expect(p.locator('.sea-stats strong')).to_have_text('27')
-    expect(p.locator('.shortcuts button')).to_have_count(4)
-    p.wait_for_timeout(380)
-    first=stars.nth(10)
-    prev=first.bounding_box()['x']
-    p.mouse.move(110,210)
-    p.mouse.down()
-    p.mouse.move(280,230,steps=8)
-    p.mouse.up()
-    p.wait_for_timeout(100)
-    assert abs(first.bounding_box()['x']-prev)>15
-    expect(p.locator('.sheet')).to_have_count(0)
-    target=p.locator('.drifter[tabindex="0"]').nth(2)
+    peers=p.locator('.home-peer')
+    expect(peers).to_have_count(8)
+    expect(p.locator('.home-online strong')).to_have_text('27')
+    expect(p.locator('.shortcuts .tide-icon')).to_have_count(4)
+    expect(p.locator('.tabbar .tide-icon')).to_have_count(4)
+    first=peers.first.locator('b').inner_text()
+    tap('换一批岛友')
+    assert peers.first.locator('b').inner_text()!=first
+    target=peers.nth(2)
     who=target.locator('b').inner_text()
     target.tap()
     expect(p.locator('.os-neighbor h2')).to_have_text(who)
@@ -42,10 +36,10 @@ def check_home(b):
     tap('筛选',True)
     tap('90% 以上')
     tap('查看星海')
-    assert 0<stars.count()<27
+    assert 0<int(p.locator('.home-online strong').inner_text())<27
     tap('筛选',True)
     tap('重置')
-    expect(stars).to_have_count(27)
+    expect(p.locator('.home-online strong')).to_have_text('27')
     tap('语音速配')
     expect(p.locator('.os-clock')).to_be_visible()
     tap('礼貌收起栈桥')
@@ -80,7 +74,7 @@ def check_home(b):
     tap('留一句纸条')
     expect(p.locator('.notes-list')).to_contain_text('想和你分享一首歌')
     close()
-    tap('返回同频星海')
+    tap('返回顶部')
     p.wait_for_timeout(650)
     tap('ME',True)
     expect(p.locator('#my-moments')).to_contain_text('今天的海风很柔和')
@@ -134,10 +128,18 @@ def check_home(b):
         tap('树洞')
         p.wait_for_timeout(670)
         assert p.evaluate("""()=>document.querySelector('.whisper-author').getBoundingClientRect().top>=document.querySelector('.whispers-title').getBoundingClientRect().bottom""")
-        tap('返回同频星海')
+        p.locator('.home-sea').evaluate('e=>e.scrollTop+=115')
+        expect(p.locator('.reading .whispers-title')).to_be_visible()
+        assert p.evaluate('''()=>{
+          const bar=document.querySelector('.whispers-title')
+          const box=bar.getBoundingClientRect(), frame=document.querySelector('.home-sea').getBoundingClientRect()
+          return Math.abs(box.width-frame.width)<1 && Math.abs(box.top-frame.top-parseFloat(getComputedStyle(bar).top))<1 &&
+                 getComputedStyle(bar,'::before').backgroundColor==='rgb(12, 35, 55)'
+        }''')
+        tap('返回顶部')
         p.wait_for_timeout(600)
     assert not errors,errors
-    print('Passed orbit rotation, profiles, filters, shortcuts, shared feed, face changes, RTL and viewport checks.')
+    print('Passed nearby islanders, sticky tree-hole navigation, profiles, filters, shortcuts, shared feed, face changes, RTL and viewport checks.')
     p.close()
 
 if __name__=='__main__':

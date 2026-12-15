@@ -1,4 +1,5 @@
 import React, {memo, useId} from 'react'
+import {TideIcon} from './TideArt'
 
 export function scatter(n, seed, draw) {
   let s=seed
@@ -166,15 +167,15 @@ function PaperBoat(){
     <path d="M89 453L192 436L300 446L235 484L153 484Z" fill="#c87149"/>
     <path d="M108 458L172 453L207 408L230 458L270 462L203 477L157 475Z" fill="#ffe5a5"/>
     <path d="M207 408L213 462L251 463Z" fill="#f1a85b"/>
-    <g transform="translate(152 369) rotate(-6 34 93)">
-      <Lantern x="0" y="0" width="67" height="104"/>
-      <circle cx="34" cy="63" r="58" fill="url(#hot)" className="glow-breathe"/>
+    <g transform="translate(135 362) rotate(-7 50 92)">
+      <TideIcon kind="lantern" width="109" height="109"/>
+      <circle cx="54" cy="65" r="45" fill="url(#hot)" className="glow-breathe"/>
     </g>
     <path d="M88 452L201 474L302 445L236 493L150 496Z" fill="url(#foldA)"/>
     <path d="M88 452L150 496L206 474Z" fill="url(#foldB)"/>
     <path d="M105 459L150 496L163 491Z" fill="#ffb959" opacity=".23"/>
     <path d="M233 488L300 446L236 493L200 494Z" fill="#fffada" opacity=".6"/>
-    <path d="M302 445L209 485L150 496L206 474Z" fill="#ffcf7e"/>
+    <path d="M302 445L209 485L150 496L206 474Z" fill="url(#foldA)"/>
     <path d="M89 452L206 474L302 445M206 474L150 496" fill="none" stroke="#fff7cc" strokeWidth="1.45" strokeLinejoin="round"/>
     <path d="M150 496L236 493L248 485" fill="none" stroke="#ffab4e" strokeWidth="1.2"/>
     <g strokeLinecap="round" fill="none">

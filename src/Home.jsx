@@ -25,7 +25,7 @@ function Confession({post,open,reaction={},patch}){
       <button onClick={visit} className="whisper-author"><span><Avatar look={author.look}/></span>
         <div><b>{author.name}</b><small>{elapsed(post)} · {own?'我的树洞':author.score+'% 同频'}</small></div>
       </button>
-      <span>#{post.topic}</span>
+      <span>{post.topic?'#'+post.topic:'心情手账'}</span>
     </header>
     <p>{post.text}</p>
     <footer>
@@ -55,14 +55,22 @@ export function Home({me,all,contacts,feed,open,showMap,filter,goSquare,goParty,
   const spec=lighthouseSpec(me||{})
   const beaconColor=lit?(colors[me?.mood]??spec.color):'#7c94b0'
 
+  const toList=()=>list.current.scrollIntoView({block:'start',behavior:'smooth'})
+  function setOrder(value){
+    sort(value)
+    if(reading)toList()
+  }
   function go(key){
-    if(key==='journal')return list.current.scrollIntoView({block:'start',behavior:'smooth'})
+    if(key==='journal')return toList()
     if(key==='voice')return open('voice')
     if(key==='live')return goParty?.()
     goSquare(1)
   }
 
-  return <section className="home-sea arrive" ref={page} onScroll={e=>{read(list.current.getBoundingClientRect().top<=e.currentTarget.getBoundingClientRect().top+56)}}>
+  return <section className="home-sea arrive" ref={page} onScroll={e=>{
+    const top=getComputedStyle(list.current).scrollMarginTop
+    read(list.current.getBoundingClientRect().top<=e.currentTarget.getBoundingClientRect().top+parseFloat(top)+1)
+  }}>
     <header className="sea-head">
       <button onClick={showMap} aria-label="群岛地图"><Map size={16}/>群岛地图</button>
       <Wordmark/>
@@ -81,8 +89,8 @@ export function Home({me,all,contacts,feed,open,showMap,filter,goSquare,goParty,
               {lit?<Radio size={17}/>:<Moon size={16}/>}
             </button>
           </div>
-          <h2>探索附近海域的 12 座海岛</h2>
-          <p>晴雨星夜自由切换 · 发现同频邻岛与篝火聚会</p>
+          <h2>探索附近的 12 座海岛</h2>
+          <p>寻找同频岛友，加入篝火聚会</p>
           <button className="primary home-sail-btn" onClick={showMap}>
             进入群岛海域<ArrowRight size={16} className="rtl:rotate-180"/>
           </button>
@@ -118,8 +126,8 @@ export function Home({me,all,contacts,feed,open,showMap,filter,goSquare,goParty,
     <section className={'whispers'+(reading?' reading':'')} ref={list}>
       <div className="whispers-title">
         <h2>树洞</h2>
-        <button aria-pressed={!latest} onClick={()=>sort(false)}>推荐</button>
-        <button aria-pressed={latest} onClick={()=>sort(true)}>最新</button>
+        <button aria-pressed={!latest} onClick={()=>setOrder(false)}>推荐</button>
+        <button aria-pressed={latest} onClick={()=>setOrder(true)}>最新</button>
         {reading&&<button className="back-globe" aria-label="返回顶部" onClick={()=>page.current.scrollTo({top:0,behavior:'smooth'})}><ChevronUp size={17}/></button>}
         <button className="write-tree" onClick={()=>open('write')}><PenLine size={14}/>写树洞</button>
       </div>

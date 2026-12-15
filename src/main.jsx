@@ -21,7 +21,11 @@ import {BeaconHub} from './Beacon'
 import {baseDecor,useHarbor} from './chatData'
 import {blankProfile,demoProfile,discover,personas,islandTitles,dateKey,read,save,freshFilter} from './data'
 
+import {PostContext} from './PostContext'
+import {activity,PostPages,ManagePost} from './PostPages'
+import {removeMedia} from './postStorage'
 import './modern.css'
+import './timeline.css'
 
 function useLocal(key,initial) {
   const [value,set]=useState(()=>read(key,initial))
@@ -113,12 +117,57 @@ function App(){
   const {threads,contacts,archive,blocked}=harbor
   const activeThread=threads.find(t=>t.name===activeName)
   const group=(me.circle||['Layla','Noah','Yuki']).map(name=>threads.find(t=>t.name===name)?.person).filter(Boolean)
-  const {feed,live}=useMemo(()=>squareFeed(posts,all,me,blocked),[posts,all,me,blocked])
-  const sand=posts.reduce((sum,p)=>sum+(p.reward||0),0)
+  const [stack,setStack]=useState([])
+  const [hidden,setHidden]=useLocal('hidden-posts',[])
+  const [following,setFollowing]=useLocal('following',[])
+  const [seen,setSeen]=useLocal('activity-seen',[])
+  const [reports,setReports]=useLocal('reports',{})
+  const [lastComment,setComment]=useLocal('comment-time',0)
+  const [lastPost,setLastPost]=useLocal('post-time',0)
+  const [earned,setEarned]=useLocal('past-rewards',0)
+  const {feed,live}=useMemo(()=>squareFeed(posts,all,me,blocked,hidden),[posts,all,me,blocked,hidden])
+  const unread=activity.some(a=>!seen.includes(a.id)&&!blocked.includes(all[a.actor].name))
+  const manager=['postMenu','audience','deletePost','report']
+  const context={me,all,contacts,threads,open,feed,live,notify,patch,reactions,blocked,unread,seen,setSeen,stack,following,reports,lastComment,setComment,lastPost,
+    push(page,item,index,comment){
+      setStack(old=>{
+        const route={page,item,index,comment}
+        return page==='topic'&&old.at(-1)?.page==='topic'?[...old.slice(0,-1),route]:[...old,route]
+      })
+    },
+    back:()=>setStack(old=>old.slice(0,-1)),
+    toggleFollow(name){
+      setFollowing(old=>old.includes(name)?old.filter(n=>n!==name):[...old,name])
+      notify((following.includes(name)?'已取消关注 ':'已关注 ')+name)
+    },
+    report:(id,reason)=>setReports(old=>({...old,[id]:reason})),
+    editAudience(post,audience,visibleTo){
+      setPosts(old=>{
+        const updated={audience,visibleTo}
+        return old.some(p=>p.id===post.id)?old.map(p=>p.id===post.id?{...p,...updated}:p):
+          [...old,{id:post.id,...updated}]
+      })
+      notify('可见范围已更新')
+    },
+    remove(post){
+      if(post.own){
+        setPosts(old=>old.filter(p=>p.id!==post.id))
+        setEarned(old=>old+(post.reward||0))
+        removeMedia(post)?.catch(()=>notify('帖子已删除，清理素材失败'))
+        setReactions(old=>{const next={...old};delete next[post.id];return next})
+      }
+      if(!post.own||post.id==='bluehour')setHidden(old=>[...old,post.id])
+      setStack(old=>old.filter(r=>!(['detail','gallery'].includes(r.page)&&r.item.id===post.id)))
+      close()
+      notify(post.own?'已删除帖子':'已隐藏此帖')
+    }
+  }
+  const sand=earned+posts.reduce((sum,p)=>sum+(p.reward||0),0)
   function patch(id,delta){
     setReactions(prev=>({...prev,[id]:{...prev[id],...delta}}))
   }
   function publish(post){
+    setStack([]);setLastPost(post.id)
     setPosts(prev=>[post,...prev])
     choose(1)
     close()
@@ -140,10 +189,10 @@ function App(){
   function close(){show(null)}
   function open(type,p){
     pop('')
-    if(type==='own'){close();tabTo(4);return}
+    if(type==='own'){setStack([]);close();tabTo(4);return}
     if(type==='voice'&&harbor.blockDirect)return show('voicePrivacy')
     if(type==='neighbor')setPerson(p)
-    if(['notes','scope','camp'].includes(type))select(p)
+    if(['notes','scope','camp','publish',...manager].includes(type))select(p)
     if(type==='voice'||type==='bottle'){
       const sameMood=contacts.filter(n=>n.mood===me.mood).sort((a,b)=>b.score-a.score)
       const trusted=sameMood.filter(n=>n.trusted)
@@ -199,7 +248,7 @@ function App(){
   }
   const fullPanels={
     write:()=> <Publish initial="journal" all={contacts} {...{me,threads,publish,close,notify}}/>,
-    publish:()=> <Publish all={contacts} {...{me,threads,publish,close,notify}}/>,
+    publish:()=> <Publish initial={selection?.initial} topicId={selection?.topicId} all={contacts} {...{me,threads,publish,close,notify}}/>,
     face:()=> <Workshop startFace {...{me,lit,day,close,notify}} save={page===6?dress:delta=>{update(delta);close()}}/>,
     workshop:()=> <Workshop {...{me,lit,day,close,notify}} save={dress}/>,
     shallows:()=> <Shallows {...{harbor,notify,close}}/>,
@@ -210,7 +259,7 @@ function App(){
   }
   const extras={
     beacon:()=> <BeaconHub {...{me,setMe,lit,setLit:light,contacts,boats,open,close,notify}}/>,
-    notes:()=> <Notes post={selection} {...{all,me,patch}} notes={reactions[selection.id]?.notes}/>,
+    notes:()=> <Notes post={selection} highlight={stack.at(-1)?.comment} {...{all,me,patch}} notes={reactions[selection.id]?.notes}/>,
     scope:()=> <SquareInfo panel={panel} post={selection} close={close}/>,
     sand:()=> <SquareInfo panel={panel} sand={sand}/>,
     tribeBoundary:()=> <SquareInfo panel={panel} close={close}/>,
@@ -223,10 +272,11 @@ function App(){
     mood:()=> <ChooseMood me={me} open={open} change={mood=>{setMe({mood});close();notify('已点亮新的心情色')}}/>,
     filters:()=> <Filters map={map} filter={filter} apply={f=>{setFilter(f);close()}}/>,
   }
-  return <Device>
-    <main className={'flex-1 min-h-0 flex flex-col relative isolate '+(day&&page===6?'day':'')} inert={panel?'':undefined}>
+  const cover=panel||stack.length
+  return <Device><PostContext.Provider value={context}>
+    <main className={'flex-1 min-h-0 flex flex-col relative isolate '+(day&&page===6?'day':'')} aria-hidden={panel||stack.length?true:undefined} inert={panel||stack.length?'':undefined}>
       {page!==0&&<div className="night"><Night/></div>}
-      {page<6&&<Progress page={page} onBack={back} notify={notify}/>}
+      {page<6&&<Progress login={login} page={page} onBack={back} notify={notify}/>}
       {page===0&&<Splash begin={()=>start(false)} login={()=>start(true)}/>}
       {page>0&&page<=4&&<Journey customize={()=>open('face')} {...{page,me,update,next,notify}}/>}
       {page===5&&<Auth me={me} update={update} login={login} submit={enter} notify={notify}/>}
@@ -235,19 +285,20 @@ function App(){
           goSquare={i=>{setChannel(i);tabTo(1)}} goParty={()=>tabTo(2)}/>:
           tab===0?<OceanMap backHome={()=>setMap(false)} {...{me,neighbors,contacts,lit,toggle,area,open,boats,filter,guide}} changeArea={()=>{const next=(area+1)%4;setArea(next);notify('已驶入'+['琉璃湾','珊瑚湾','月光湾','星潮湾'][next]+' · 已刷新 12 座海岛')}}
             finish={()=>{showGuide(false);light(true);notify('欢迎靠岸，你的海岛已开放')}}/>:
-          tab===1?<Square initial={channel} key={posts[0]?.id||'feed'} {...{feed,live,me,open,joined,setJoined,reactions,patch,notify,panel,sand}}/>:
-          tab===2?<Party {...{live,open,reactions,patch,notify,panel}}/>:
+          tab===1?<Square initial={channel} key={lastPost} {...{feed,live,me,open,joined,setJoined,reactions,patch,notify,sand}} panel={cover}/>:
+          tab===2?<Party {...{live,open,reactions,patch,notify}} panel={cover}/>:
           tab===3?<Inbox {...{harbor,open,openThread}}/>:
-          <Profile {...{me,open,toggle,lit,day,logout,sand,group,threads,choose,feed,notify,panel,reactions,patch}} toggleDay={()=>setDay(!day)}/>}
-        <Tabbar me={me} tab={tab} choose={choose} guide={guide} unread={threads.some(t=>t.unread)}/>
+          <Profile {...{me,open,toggle,lit,day,logout,sand,group,threads,choose,feed,notify,reactions,patch}} panel={cover} toggleDay={()=>setDay(!day)}/>}
+        <Tabbar me={me} tab={tab} choose={choose} guide={guide} unread={unread||threads.some(t=>t.unread)}/>
       </>}
     </main>
+    <PostPages panel={panel}/>
     {fullPanels[panel]?fullPanels[panel]():panel&&<Sheet key={panel} close={close}>
-      {extras[panel]?extras[panel]():<Social room={selection} onConversation={harbor.addBottle}
+      {manager.includes(panel)?<ManagePost post={selection} {...{panel,close}}/>:extras[panel]?extras[panel]():<Social room={selection} onConversation={harbor.addBottle}
         onSalvage={id=>{const prev=Array.isArray(current.salvaged)?current.salvaged:[];if(page===6&&!prev.includes(id))setMe({salvaged:[...prev,id]})}}
         {...{panel,open,close,person,me,boats,sendBoat,notify,blocked}}/>}
     </Sheet>}
     {toast&&<div className="toast" key={toast} role="status"><span>{toast}</span></div>}
-  </Device>
+  </PostContext.Provider></Device>
 }
 createRoot(document.getElementById('root')).render(<App/>)

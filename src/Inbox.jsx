@@ -7,6 +7,7 @@ import {colors} from './data'
 import {voices} from './voices'
 import {usePlayer} from './SquareMedia'
 import {bond} from './chatData'
+import {ActivityBell} from './PostContext'
 import './inbox.css'
 
 export function Portrait({person,online}){
@@ -38,6 +39,7 @@ export function Inbox({harbor,open,openThread}){
   return <section className="port-page arrive">
     <header className="port-head">
       <h1 className="heading">聊天</h1>
+      <ActivityBell/>
       <button onClick={()=>open('quota')} aria-label="今日放出的纸船"><Sailboat size={20}/></button>
       <button onClick={()=>open('safety')} aria-label="绿洲安全守护中心"><ShieldCheck size={21}/></button>
     </header>

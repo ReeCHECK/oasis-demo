@@ -28,14 +28,18 @@ def check_square(browser):
         expect(page.get_by_text(text,exact=False).first).to_be_visible()
 
     def open_creator(format_name):
+        if not btn('发布',True).count():
+            tap('广场',True)
+        # Advance the demo clock past the rate limit between format tests.
+        page.evaluate("() => {const now=Date.now(); Date.now=()=>now+31000}")
         tap('发布',True)
-        expect(page.locator('.creation-grid button')).to_have_count(4)
+        expect(page.locator('.tools-row button')).to_have_count(5)
         tap(format_name)
 
     def published(kind,amount):
         tap('发布到广场')
         expect(page.locator('.sq-scroll .sq-card').first).to_have_class('sq-card kind-'+kind)
-        expect(page.locator('.star-balance b')).to_have_text(str(amount))
+        assert page.evaluate("JSON.parse(localStorage['oasis-posts']).reduce((s,p)=>s+(p.reward||0),0)")==amount
         visible('星砂 +10')
         assert page.locator('.sq-scroll').evaluate('el => el.scrollTop===0')
 
@@ -49,11 +53,10 @@ def check_square(browser):
     tap('直接登录')
     tap('Google')
     tap('广场',True)
-    expect(page.locator('.sq-card')).to_have_count(5)
+    expect(page.locator('.sq-card')).to_have_count(10)
     tap('播放15秒海风语音')
     expect(page.locator('.wind-wave.running i')).to_have_count(52)
-    page.wait_for_timeout(520)
-    assert page.locator('.wind-wave .past').count()>0
+    expect(page.locator('.wind-wave.running .past').first).to_be_visible()
     tap('暂停15秒海风语音')
     tap('字幕')
     visible('我在栈桥的尽头')
@@ -64,7 +67,7 @@ def check_square(browser):
     tap('同款共鸣')
     tap('共鸣贝壳 36')
     expect(btn('共鸣贝壳 37')).to_have_attribute('aria-pressed','true')
-    tap('留一句纸条')
+    page.locator('[data-post=pier]').get_by_role('button',name='留一句纸条').tap()
     page.get_by_label('纸条内容').fill('让我也想去听海了')
     tap('送出纸条')
     visible('让我也想去听海了')
@@ -82,7 +85,7 @@ def check_square(browser):
     tap('加入乌德琴与民谣岛')
     tap('查看乌德琴与民谣岛')
     expect(page.locator('.sq-card')).to_have_count(2)
-    tap('正在热聊的篝火')
+    tap('聚会',True)
     assert 'NaN' not in page.locator('.sq-scroll').inner_text()
     page.locator('.room-chat button').first.tap()
     visible('破冰话题')
@@ -97,7 +100,7 @@ def check_square(browser):
     tap('想念')
     tap('全部海域可见')
     tap('仅同频洋流可见')
-    tap('返回发布台')
+    tap('图文 / 视频')
     tap('写心情漂流文字')
     expect(page.get_by_label('动态内容')).to_have_value('小岛的灯亮了')
     published('journal',10)
@@ -151,7 +154,7 @@ def check_square(browser):
     tap('仅登岛好友可见')
     expect(page.locator('.sheet .chip')).to_have_text(['Layla','Nora','Yuki'])
     close()
-    tap('正在热聊的篝火')
+    tap('聚会',True)
     visible('月光夜读')
     tap('回到篝火')
     visible('1/4 席')
@@ -169,14 +172,16 @@ def check_square(browser):
     print('Passed press-and-hold, all publication formats and audience snapshots.',flush=True)
 
     reload_square()
-    expect(page.locator('.star-balance b')).to_have_text('70')
+    tap('ME',True)
+    expect(page.locator('.me-stats strong').nth(2)).to_have_text('70')
+    tap('广场',True)
     tap('环礁兴趣圈')
     expect(btn('退出乌德琴与民谣岛')).to_be_visible()
     tap('退出乌德琴与民谣岛')
     tap('海风瞬间')
     expect(btn('共鸣贝壳 37')).to_have_attribute('aria-pressed','true')
     expect(btn('已同款共鸣')).to_have_attribute('aria-pressed','true')
-    page.locator('[data-post=pier] .sq-actions button').nth(1).tap()
+    page.locator('[data-post=pier]').get_by_role('button',name='留一句纸条').tap()
     visible('让我也想去听海了')
     close()
     tap('ME',True)
@@ -189,7 +194,7 @@ def check_square(browser):
     tap('加入女士慢生活湾')
     visible('这里是女士专属')
     close()
-    tap('正在热聊的篝火')
+    tap('聚会',True)
     page.locator('.room-women button').last.tap()
     visible('这里是女士贝壳湾')
     close()
@@ -200,7 +205,7 @@ def check_square(browser):
     for width,height,dir in [(320,568,'ltr'),(390,844,'rtl'),(430,932,'ltr'),(1280,900,'ltr')]:
         page.set_viewport_size({'width':width,'height':height})
         page.evaluate("dir=>document.documentElement.dir=dir",dir)
-        for label in ['海风瞬间','环礁兴趣圈','正在热聊的篝火','发布','写心情漂流文字']:
+        for label in ['广场','海风瞬间','环礁兴趣圈','聚会','广场','发布','写心情漂流文字']:
             tap(label,True)
             assert page.evaluate("""()=>[...document.querySelectorAll('.sq-scroll,.writer-scroll,.sq-tabs,.sq-actions,.sq-author,.tribe')].every(el=>el.scrollWidth<=el.clientWidth+1)"""),(width,height,label)
         tap('关闭发布台')

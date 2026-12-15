@@ -1,7 +1,8 @@
 import React,{useState} from 'react'
 import {Send,Sparkles} from 'lucide-react'
 import {Avatar} from './Island'
-import {TabIslandIcon,TabSquareIcon,TabPartyIcon,TabChatIcon,PaperBoat3DIcon} from './Icons'
+import {TideIcon} from './TideArt'
+import {PaperBoat3DIcon} from './Icons'
 import {colors,moods} from './data'
 import './tabs.css'
 
@@ -11,10 +12,7 @@ export function Tabbar({me,tab,choose,guide,unread}){
     {tabs.map((label,i)=>{
       const active=i===tab
       return <button key={label} aria-current={active?'page':undefined} onClick={()=>choose(i)}>
-        {i===0&&<TabIslandIcon active={active}/>}
-        {i===1&&<TabSquareIcon active={active}/>}
-        {i===2&&<TabPartyIcon active={active}/>}
-        {i===3&&<TabChatIcon active={active}/>}
+        {i<4&&<TideIcon kind={['island','compass','live','chat'][i]}/>}
         {i===4&&<span className="nav-face"><Avatar look={me.look}/></span>}
         {i===3&&unread&&<i className="tab-unread" aria-hidden="true"/>}
         <span>{label}</span></button>

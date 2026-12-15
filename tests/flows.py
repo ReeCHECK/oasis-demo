@@ -5,6 +5,24 @@ from playwright.sync_api import sync_playwright, expect
 URL = (Path(__file__).resolve().parents[1] / 'index.html').as_uri()
 
 
+def check_compact_quiz(browser):
+    page = browser.new_page(viewport={'width':320,'height':568},has_touch=True)
+    page.set_default_timeout(5000)
+    page.goto(URL)
+    def tap(text):
+        page.get_by_role('button', name=text).first.tap()
+    tap('领取登船凭证')
+    for answers in [['棕榈海岸'], ['摄影旅行','音乐歌单','猫猫萌宠'], ['随缘听歌']]:
+        for label in answers:
+            tap(label)
+        action = page.locator('.jy-page .primary')
+        expect(action).to_be_enabled()
+        expect(action).to_be_in_viewport(ratio=1)
+        action.tap()
+    expect(page.locator('.jy-island')).to_be_visible()
+    page.close()
+
+
 def check_app(browser):
     errors = []
     page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True)
@@ -209,6 +227,7 @@ if __name__ == '__main__':
         browser = tools.chromium.launch(headless=True, channel='chrome',
             args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
         try:
+            check_compact_quiz(browser)
             check_app(browser)
         finally:
             browser.close()

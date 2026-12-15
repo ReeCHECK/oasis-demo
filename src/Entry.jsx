@@ -1,7 +1,7 @@
 import React,{useState,useEffect,useRef} from 'react'
 import {ArrowRight,ChevronLeft,Volume2,VolumeX,ShieldCheck,Ticket,Check,MessageCircle,Smartphone} from 'lucide-react'
 import {Harbor,Wordmark} from './Sea'
-import {Island} from './Island'
+import {Lagoon} from './TideArt'
 import {colors} from './data'
 
 export function Device({children}) {
@@ -52,7 +52,7 @@ function seaSound(){
   return ()=>{clearInterval(interval);ctx.close()}
 }
 
-export function Progress({page,onBack,notify}){
+export function Progress({page,onBack,notify,login}){
   const [sound,setSound]=useState(false)
   const audio=useRef(null)
   useEffect(()=>()=>audio.current?.(),[])
@@ -64,7 +64,7 @@ export function Progress({page,onBack,notify}){
   const step=page===0?0:page<=3?1:page-2
   return <div className="top-strip z-10">
     {page>0?<button onClick={onBack} className="circle-btn justify-self-start" aria-label="返回"><ChevronLeft size={20} className="rtl:rotate-180"/></button>:<span/>}
-    <Dots step={step}/>
+    {login?<span className="return-brand"><Wordmark/></span>:<Dots step={step}/>}
     <button className="circle-btn justify-self-end" aria-pressed={sound} aria-label={sound?'关闭海浪声':'播放海浪声'} onClick={toggle}>{sound?<Volume2 size={17}/>:<VolumeX size={17}/>}</button>
   </div>
 }
@@ -120,27 +120,27 @@ export function Auth({me,update,login,submit,notify}){
   }
   return <section className="auth flex-1 min-h-0 overflow-y-auto">
     <div className="auth-stage">
-      <Island look={me.look} lit={!login||me.lit} decor={me.decor} variant={me.social} mood={colors[me.mood]} className="auth-isle"/>
+      <Lagoon look={login?null:me.look} variant={me.social} light={colors[me.mood]} className="auth-isle"/>
     </div>
     <div className="glass text-start">
       <h1 className="heading">{login?'欢迎回到星海绿洲':'认领你的岛屿门牌'}</h1>
-      <p className="text-[13px] leading-5 mt-2 mb-4 text-[#c1d4e2]">{login?'选择一种登录方式，回到你的专属小岛。':'为这座岛屿登记永久灯塔坐标，防止在星海中迷路。'}</p>
+      <p className="text-[13px] leading-5 mt-2 mb-4 text-[#c1d4e2]">{login?'登录后，回到你的专属小岛。':'为这座岛屿登记永久灯塔坐标，防止在星海中迷路。'}</p>
       <div className="flex gap-1 mb-3 channel">
         {['手机号','WhatsApp'].map((name,i)=><button key={i} type="button" aria-pressed={channel===i} onClick={()=>{setChannel(i);mark(false);type('')}}>{i?<MessageCircle size={15}/>:<Smartphone size={15}/>}{name}</button>)}
       </div>
       <form onSubmit={verify}>
-        <div className="field-row"><input aria-label="手机号" type="tel" dir="ltr" value={number} placeholder="输入手机号（含区号）" onChange={e=>{phone(e.target.value);mark(false);type('')}}/><button type="button" onClick={request}>{sent?'重新获取':'获取验证码'}</button></div>
+        <div className="field-row"><input aria-label="手机号" type="tel" dir="ltr" value={number} placeholder="输入手机号（含区号）" onChange={e=>{phone(e.target.value);mark(false);type('')}}/>{sent&&<button type="button" onClick={request}>重新获取</button>}</div>
         {sent&&<input className="entry-field mt-2" value={code} onChange={e=>type(e.target.value.replace(/\D/g,'').slice(0,6))} aria-label="验证码" placeholder="演示验证码 246810" inputMode="numeric" autoFocus/>}
         <label className="guard">
           <input type="checkbox" className="sr-only" checked={me.guard} onChange={()=>update({guard:!me.guard})}/>
           <span className="guard-box">{me.guard&&<Check size={13} strokeWidth={3}/>}</span>
           <span><b className="flex items-center gap-1.5 text-[14px]"><ShieldCheck size={16}/>开启绿洲守护</b>优先匹配高信誉用户，陌生纸船需经我审核才可上岛</span>
         </label>
-        <button className="primary">{sent?(login?'验证并登录':'验证并认领海岛'):'获取'+(channel?' WhatsApp ':'手机')+'验证码'}<ArrowRight size={18} className="rtl:rotate-180"/></button>
+        <button className="primary">{sent?(login?'验证并登录':'验证并认领海岛'):'获取验证码'}<ArrowRight size={18} className="rtl:rotate-180"/></button>
       </form>
       <div className="or-line">或一键登录</div>
       <Providers submit={submit}/>
-      <p className="text-[11px] text-center opacity-65 mt-4">仅在本机演示登录，不会发送验证码或连接第三方账号</p>
+      <p className="text-[11px] text-center opacity-65 mt-4">本地演示，不会发送短信或连接第三方账号</p>
     </div>
   </section>
 }

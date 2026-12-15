@@ -357,6 +357,10 @@
   font-size:11px;font-weight:550;color:#fffaf0;background:#0a2439cf;backdrop-filter:blur(10px);
   border:1px solid #a8f0ea38
 }
+.wk-scene>.wk-wear-pill{
+  inset-inline:100px 62px;bottom:40px;max-width:fit-content;margin-inline:auto;
+  text-align:center;line-height:1.35;pointer-events:none
+}
 .wk-wear-pill i{width:9px;height:9px;border-radius:50%;border:1px solid #ffffff88;flex:none}
 .wk-25d-thumb{width:100%;height:58px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px}
 .wk-25d-thumb img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 4px 8px #03152666)}

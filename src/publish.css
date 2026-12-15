@@ -1,34 +1,9 @@
 .publisher{position:absolute;inset:0;z-index:48;isolation:isolate;overflow:hidden;animation:lift .42s cubic-bezier(.17,.82,.22,1);background:radial-gradient(ellipse at 45% 58%,rgba(28,118,132,.56),transparent 69%),linear-gradient(rgba(9,24,48,.94),rgba(17,44,76,.88) 60%,rgba(8,24,46,.96));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
 .publisher:focus{outline:none}
-.writer-stars{position:absolute;inset:0;z-index:-1;width:100%;height:100%;opacity:.68;pointer-events:none}
 .publisher-main{display:flex;flex-direction:column;height:100%}
 .publisher-main>header{padding:calc(var(--top) + 6px) 20px 10px;display:grid;grid-template-columns:35px 1fr 35px;align-items:center}
 .publisher-main>header h2{text-align:center;letter-spacing:.045em;font-weight:600;font-size:16px}
 .writer-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;animation:arrive .4s;container-type:size}
-.publisher-main>footer{padding:12px 22px var(--safe);display:flex;flex-direction:column;align-items:center;gap:15px}
-.publisher-main>footer .primary{min-height:51px}
-.audience-pill{display:inline-flex;align-items:center;gap:9px;padding:10px 16px;color:#dff7f8;background:rgba(28,64,93,.72);backdrop-filter:blur(12px);border:1px solid rgba(191,231,239,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);border-radius:25px;font-size:13px}
-.audience-pill svg:first-child{color:var(--mint)}
-.audience-pill svg:last-child{color:#adcedc}
-.creation-choices{display:flex;flex-direction:column;min-height:100%;align-items:center;justify-content:center;padding:0 22px 16px;position:relative}
-.sky-lamp{height:clamp(78px,22cqh,164px);width:100%;position:relative;display:grid;place-items:center;margin-top:-18px}
-.sky-lamp svg:first-child{position:absolute;inset:0;width:100%;height:100%}
-.creator-lamp{height:86%;width:100%;position:absolute;top:5%;filter:drop-shadow(0 0 20px #ffae3dab);transform-origin:center top;animation:lantern-breeze 4s ease-in-out alternate infinite}
-@keyframes lantern-breeze{0%{transform:rotate(-5deg)}100%{transform:rotate(5deg)}}
-.creation-choices h1{font:700 26px/1.5 var(--display);letter-spacing:.065em;margin:8px auto clamp(17px,5cqh,36px)}
-.creation-grid{display:grid;width:100%;gap:13px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.creation-grid button{min-height:clamp(128px,25cqh,184px);border-radius:24px;display:flex;gap:6px;align-items:center;justify-content:center;flex-direction:column;
-  background:radial-gradient(ellipse at 50% 24%,var(--glow),transparent 76%),linear-gradient(145deg,rgba(36,74,104,.74),rgba(15,36,62,.88));
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-  box-shadow:inset 0 1px 0 rgba(255,248,224,.18),0 10px 24px rgba(3,16,36,.32);
-  border:1px solid var(--edge);padding:8px 2px 16px;font-size:13px;font-weight:550;letter-spacing:.015em;transition:transform .16s}
-.creation-art{width:72%;height:clamp(80px,16cqh,114px);transition:transform .2s;filter:drop-shadow(0 8px 10px rgba(3,16,44,.42))}
-.create-voice{--glow:#23c7b966;--edge:#8ef2e452}
-.create-journal{--glow:#d8955863;--edge:#f5cf8750}
-.create-music{--glow:#a56bb866;--edge:#e7b3ff50}
-.create-camp{--glow:#ff7e3a5e;--edge:#ffae7a52}
-.creation-grid button:active .creation-art{transform:scale(.93)}
-@media(hover:hover){.creation-grid button:hover .creation-art{transform:translateY(-4px)}}
 .writer-content{padding:17px 22px 12px}
 .writer-content h3{font-size:14px;font-weight:600;margin:23px 0 12px;color:#e3efef}
 .writer-content .diary{position:relative;padding:20px 19px 42px;box-shadow:inset 0 1px 0 rgba(255,245,220,.2),inset 0 0 0 1px rgba(224,215,190,.28);border-radius:22px}
@@ -63,16 +38,9 @@
 .camp-hero{margin-inline:auto;height:clamp(92px,24cqh,168px);filter:drop-shadow(0 0 24px #ff9f344a)}
 .camp-choices svg{color:var(--gold)}
 @container(max-height:445px){
-  .sky-lamp{display:none}
-  .creation-choices{padding-top:0}
-  .creation-choices h1{font-size:21px}
-  .creation-grid button{padding:5px 0 12px;min-height:110px}
-  .creation-art{height:70px}
   .writer-content{padding-top:6px}
 }
 @container(max-width:360px){
-  .writer-content,.creation-choices{padding-inline:13px}
-  .creation-grid{gap:9px}
-  .creation-grid button{font-size:12px}
+  .writer-content{padding-inline:13px}
   .journal-stamps button,.share-selection button{font-size:11px;gap:5px}
 }

@@ -86,8 +86,8 @@ export function Profile({me,open,toggle,lit,day,toggleDay,logout,sand,threads,ch
         <b>{['海岛工坊','私有环礁','礼物盒','安全守护'][i]}</b>
       </button>)}</div>
       <section id="my-moments">
-        <header><h2>我的瞬间</h2><button onClick={()=>choose(2)}><PenLine size={15}/>发瞬间</button></header>
-        {mine.length?mine.map(post=><Moment key={post.id} {...{post,open,player,patch}} reaction={reactions[post.id]}/>):<button className="me-first" onClick={()=>choose(2)}>
+        <header><h2>我的瞬间</h2><button onClick={()=>open('publish')}><PenLine size={15}/>发瞬间</button></header>
+        {mine.length?mine.map(post=><Moment key={post.id} {...{post,open,player,patch}} reaction={reactions[post.id]}/>):<button className="me-first" onClick={()=>open('publish')}>
           <span><Sparkles size={17}/>记录第一条海风瞬间</span>
           <small>一段声音、一首歌，或是今天的心情</small>
           <ChevronRight size={18}/>

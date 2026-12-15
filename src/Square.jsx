@@ -1,44 +1,71 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {AudioLines,Check,ChevronLeft,ChevronRight,Disc3,Flame,Flower2,MessageCircle,Plus,Sailboat,Send,Shell,Sparkles,TreePalm,Waves,UsersRound} from 'lucide-react'
-import {colors} from './data'
-import {Island,Bonfire,Avatar} from './Island'
+import {Ellipsis,Heart,Lock,Check,ChevronLeft,ChevronRight,Disc3,Flame,Flower2,MessageCircle,Plus,Sailboat,Send,Sparkles,UsersRound} from 'lucide-react'
+import {Portrait} from './Inbox'
+import {MediaGrid} from './Coast'
+import {Follow,usePosts,ActivityBell,CameraButton} from './PostContext'
+import {Bonfire} from './Island'
 import {Charm} from './Journey'
 import {Glint} from './Sea'
 import {DiarySky} from './SquareArt'
 import {VoiceBody,Journal,RecordCover,scopeIcons,usePlayer} from './SquareMedia'
-import {tribes,records,audiences,elapsed,reward} from './squareData'
+import {formats,commentDate,waitLeft,tribes,records,audiences,elapsed,reward} from './squareData'
 import './square.css'
 
-const pages=[[Waves,'海风瞬间'],[TreePalm,'环礁兴趣圈']]
-function ShellButton({onClick,active,count}){
-  return <button aria-label={'共鸣贝壳 '+count} aria-pressed={active} onClick={onClick} className="shell-action">
-    <Shell size={17} fill={active?'#ffcb835c':'none'}/>共鸣贝壳<span>{count}</span>
-  </button>
+const filters={all:'全部',following:'关注',...formats}
+export function PostActions({post,open,reaction={},patch,visit}){
+  const {push}=usePosts()
+  const count=post.shells+Number(!!reaction.liked)
+  const notes=post.notes.length+(reaction.notes?.length||0)
+  return <footer className="sq-actions">
+    {post.topic&&<button className="sq-topic" aria-label={'筛选话题 '+post.topic} onClick={()=>push('topic',post)}># {post.topic}</button>}
+    <button aria-label={'共鸣贝壳 '+count} aria-pressed={!!reaction.liked} onClick={()=>patch(post.id,{liked:!reaction.liked})} className="shell-action">
+      <Heart size={19} fill={reaction.liked?'currentColor':'none'}/>{count||'点赞'}
+    </button>
+    <button aria-label={'留一句纸条 · '+notes+' 条评论'} onClick={()=>open('notes',post)}><MessageCircle size={19}/>{notes||'评论'}</button>
+    {visit&&<button onClick={visit} aria-label={post.own?'去我的岛上':'顺风去'+post.author.name+'岛上看看'}><Sailboat size={18}/></button>}
+  </footer>
 }
 
-function Author({post,open,visit}){
-  const {author,own,topic,audience}=post
-  const Icon=scopeIcons[audience]
+export function Author({post,open}){
+  const {author,own,audience}=post
+  const {push}=usePosts()
   return <header className="sq-author">
-    <button className="sq-person" onClick={visit} aria-label={'查看'+author.name+'的小岛'}>
-      <Island lit={author.lit} decor={own?author.decor:undefined} variant={own?author.social:author.variant} mood={colors[author.mood]} className="sq-islet"/>
+    <button className="sq-person" onClick={()=>own?open('own'):push('author',post)} aria-label={'查看'+author.name+'的主页'}>
+      <Portrait person={author}/>
       <span className="sq-details">
         <span className="sq-name">{author.name}
-          {own?<span className="self">我</span>:<span className="soul-score"><AudioLines size={11}/>{author.score}% 同频</span>}
+          {own?(audience==='private'&&<Lock size={13}/>):<span className="soul-score">{author.score}% 同频</span>}
         </span>
-        <span className="sq-tag">#{topic}</span>
+        <time>{elapsed(post)}</time>
       </span>
     </button>
-    <div className="sq-meta">
-      {elapsed(post)}
-      {own&&<button onClick={()=>open('scope',post)} className="sq-scope"><Icon size={12}/>{audiences[audience]}</button>}
-    </div>
+    {!own?<Follow person={author}/>:<button className="sq-scope" onClick={()=>open('scope',post)}>{audiences[audience]}</button>}
+    <button className="post-more" aria-label="更多操作" onClick={()=>open('postMenu',post)}><Ellipsis size={21}/></button>
   </header>
+}
+
+export function Caption({children,lines=4,read}){
+  const ref=useRef()
+  const [long,setLong]=useState(false),[expanded,expand]=useState(false)
+  React.useLayoutEffect(()=>{
+    const el=ref.current
+    const check=()=>setLong(el.scrollHeight>lines*parseFloat(getComputedStyle(el).lineHeight)+1)
+    const observer=new ResizeObserver(check)
+    observer.observe(el)
+    check()
+    return ()=>observer.disconnect()
+  },[children,lines])
+  return <div className="sq-copy">
+    <p ref={ref} role={read?'button':undefined} tabIndex={read?0:undefined} onKeyDown={e=>{
+      if(read&&(e.key==='Enter'||e.key===' ')){e.preventDefault();read()}
+    }} style={{WebkitLineClamp:expanded?'unset':lines}}>{children}</p>
+    {long&&<button aria-expanded={expanded} onClick={e=>{e.stopPropagation();expand(!expanded)}}>{expanded?'收起':'展开'}</button>}
+  </div>
 }
 
 function Share({post,player,matched,toggle}){
   return <>
-    {post.text&&<p className="sq-caption">{post.text}</p>}
+    {post.text&&<Caption>{post.text}</Caption>}
     <div className={'sq-share cover-'+post.variant}>
       <RecordCover post={post} player={player}/>
       <div className="sq-share-info">
@@ -56,7 +83,7 @@ function Share({post,player,matched,toggle}){
 function RoomPreview({post,open,live}){
   const women=post.theme==='women'
   return <>
-    {!live&&post.text&&<p className="sq-caption">{post.text}</p>}
+    {!live&&post.text&&<Caption>{post.text}</Caption>}
     <div className={'sq-room room-'+post.theme}>
       <Bonfire className="sq-fire" tea={women}/>
       <div className="flex-1 min-w-0 relative">
@@ -67,26 +94,24 @@ function RoomPreview({post,open,live}){
         </button>
       </div>
     </div>
-    {live&&post.text&&<p className="sq-caption">{post.text}</p>}
+    {live&&post.text&&<Caption>{post.text}</Caption>}
   </>
 }
 
-export function Moment({post,open,player,reaction={},patch,live}){
-  const count=post.shells+Number(!!reaction.liked)
-  const notes=post.notes.length+(reaction.notes?.length||0)
+export function Moment({post,open,player,reaction={},patch,live,detail=false}){
+  const {push}=usePosts()
   const visit=()=>post.own?open('own'):open('neighbor',post.author)
-  return <article className={'sq-card kind-'+post.type} data-post={post.id}>
-    <Author {...{post,open,visit}}/>
-    {post.type==='voice'&&<VoiceBody post={post} player={player}/>}
+  return <article className={'sq-card kind-'+post.type} data-post={post.id}
+    onClick={e=>{if(!detail&&!e.target.closest('button'))push('detail',post)}}>
+    <Author {...{post,open}}/>
+    {['photo','text','video'].includes(post.type)&&post.text&&<Caption read={detail?null:()=>push('detail',post)} lines={detail?400:4}>{post.text}</Caption>}
+    <MediaGrid images={post.images} video={post.video} view={i=>push('gallery',post,i)}/>
+    {post.type==='voice'&&<VoiceBody post={post} player={player}><Caption>{post.text}</Caption></VoiceBody>}
     {(post.type==='music'||post.type==='goods')&&<Share {...{post,player}} matched={!!reaction.matched}
       toggle={()=>patch(post.id,{matched:!reaction.matched})}/>}
     {post.type==='camp'&&<RoomPreview {...{post,open,live}}/>}
-    {post.type==='journal'&&<Journal mood={post.mood} sticker={post.sticker}><p>{post.text}</p></Journal>}
-    <footer className="sq-actions">
-      <ShellButton count={count} active={!!reaction.liked} onClick={()=>patch(post.id,{liked:!reaction.liked})}/>
-      <button onClick={()=>open('notes',post)}><MessageCircle size={16}/>留一句纸条{notes>0&&<span>{notes}</span>}</button>
-      <button onClick={visit} aria-label={post.own?'去我的岛上':'顺风去'+post.author.name+'岛上看看'}><Sailboat size={17}/>{post.own?'我的岛':'去TA岛上'}</button>
-    </footer>
+    {post.type==='journal'&&<Journal mood={post.mood} sticker={post.sticker}><Caption>{post.text}</Caption></Journal>}
+    <PostActions {...{post,open,patch,reaction,visit}}/>
   </article>
 }
 
@@ -111,9 +136,11 @@ function TribeList({joined,toggle,enter,me}) {
   </div>
 }
 
-export function Square({initial=0,feed,me,open,joined,setJoined,reactions,patch,notify,panel,sand}){
+export function Square({initial=0,feed,me,open,joined,setJoined,reactions,patch,notify,panel}){
   const [view,setView]=useState(initial>1?0:initial)
   const [tribe,setTribe]=useState(null)
+  const [kind,filter]=useState('all')
+  const {following,threads}=usePosts()
   const player=usePlayer(notify,panel)
   function change(view,tribe=null){
     player.stop()
@@ -131,19 +158,20 @@ export function Square({initial=0,feed,me,open,joined,setJoined,reactions,patch,
     setJoined(already?joined.filter(v=>v!==i):[...joined,i])
     notify((already?'已退出':'已加入')+tribes[i].name)
   }
-  const items=tribe===null?feed:feed.filter(p=>p.tribe===tribe)
-  return <section className="square arrive relative" aria-label="广场">
-    <div className="sq-top">
-      <h1 className="heading">广场</h1>
-      <svg width="46" height="25" viewBox="0 0 46 25" aria-hidden="true"><Glint x={11} y={12} r={6}/><Glint x={22} y={6} r={3}/><Glint x={31} y={14} r={2}/></svg>
-      <button className="star-balance" onClick={()=>open('sand')}><Sparkles size={15} fill="#ffcf77"/>星砂 <b>{sand}</b></button>
+  const items=view===1?feed.filter(p=>p.tribe===tribe):feed.filter(p=>kind==='all'||(kind==='following'?
+    !p.own&&(following.includes(p.author.name)||threads.some(t=>t.accepted&&t.name===p.author.name)):p.type===kind))
+  return <section className="square timeline arrive relative" aria-label="广场">
+    <div className="timeline-head">
+      <button aria-label="海风瞬间" aria-pressed={view===0} onClick={()=>{change(0);filter('all');document.querySelector('.format-row')?.scrollTo(0,0)}}>广场</button>
+      <button aria-label="环礁兴趣圈" aria-pressed={view===1} onClick={()=>change(1)}>兴趣圈</button>
+      <ActivityBell/><CameraButton/>
     </div>
-    <nav className="sq-tabs" aria-label="广场频道">
-      {pages.map(([Icon,label],idx)=><button key={label} aria-pressed={view===idx} onClick={()=>change(idx)}>
-        <Icon size={16} strokeWidth={1.85}/>{label}
-      </button>)}
-    </nav>
-    <div className="sq-scroll" key={view+'-'+tribe}>
+    {view===0&&<nav className="format-row" aria-label="动态类型">
+      {Object.entries(filters).map(([id,label])=><button key={id} aria-pressed={kind===id} onClick={e=>{
+        player.stop();filter(id);e.currentTarget.scrollIntoView({inline:'nearest',block:'nearest'})
+      }}>{label}</button>)}
+    </nav>}
+    <div className="sq-scroll" key={view+'-'+tribe+kind}>
       {view===1&&tribe===null?<TribeList {...{joined,me,toggle}} enter={i=>{if(!blocked(i))change(1,i)}}/>:<>
         {tribe!==null&&<div className="tribe-nav">
           <button onClick={()=>change(1)}><ChevronLeft size={18} className="rtl:rotate-180"/>{tribes[tribe].name}</button>
@@ -153,10 +181,6 @@ export function Square({initial=0,feed,me,open,joined,setJoined,reactions,patch,
         {items.map(post=><Moment key={post.id} {...{post,open,player,patch}} reaction={reactions[post.id]} live={false}/>)}
       </>}
     </div>
-    {/* Floating clean flat + Publish FAB in bottom-right of Square */}
-    <button className="sq-fab" onClick={()=>open('publish')} aria-label="发布" title="发布海风瞬间">
-      <Plus size={26} strokeWidth={2.5}/>
-    </button>
   </section>
 }
 
@@ -169,7 +193,7 @@ export function Party({live,open,reactions,patch,notify,panel}){
     <div className="sq-top">
       <h1 className="heading">聚会</h1>
       <svg width="46" height="25" viewBox="0 0 46 25" aria-hidden="true"><Glint x={11} y={12} r={6}/><Glint x={22} y={6} r={3}/><Glint x={31} y={14} r={2}/></svg>
-      <button className="star-balance" onClick={()=>open('publish')}><Plus size={15}/>发起聚会</button>
+      <button className="star-balance" onClick={()=>open('publish',{initial:'camp'})}><Plus size={15}/>发起聚会</button>
     </div>
     <nav className="sq-tabs" aria-label="聚会分类">
       {filters.map(([k,label])=><button key={k} aria-pressed={kind===k} onClick={()=>setKind(k)}>{label}</button>)}
@@ -181,31 +205,57 @@ export function Party({live,open,reactions,patch,notify,panel}){
   </section>
 }
 
-export function Notes({post,all,me,notes=[],patch}){
-  const [draft,setDraft]=useState('')
+export function Notes({post,highlight,all,me,notes=[],patch}){
+  const {lastComment,setComment,notify}=usePosts()
+  const [draft,setDraft]=useState(''),[report,setReport]=useState(null)
   const list=useRef()
-  const preview=[...post.notes.map(([index,text])=>[all[index],text]),...notes.map(text=>[me,text])]
-  useEffect(()=>{if(notes.length)list.current.scrollTop=list.current.scrollHeight},[notes.length])
+  const [now]=useState(Date.now)
+  const preview=[...notes.map(n=>[me,n.text??n,n.time]),...post.notes.map(([index,text,minutes],i)=>[all[index],text,now-(minutes||i+1)*60000])]
+  useEffect(()=>{if(notes.length&&list.current)list.current.scrollTop=0},[notes.length])
+  useEffect(()=>{
+    if(highlight)list.current?.querySelector('.located')?.scrollIntoView({block:'center'})
+  },[highlight])
   function submit(e){
     e.preventDefault()
     if(!draft.trim())return
-    patch(post.id,{notes:[...notes,draft.trim()]})
+    const left=waitLeft(lastComment)
+    if(left)return notify('请在 '+left+' 秒后再评论')
+    const time=Date.now()
+    patch(post.id,{notes:[{text:draft.trim(),time},...notes]})
+    setComment(time)
     setDraft('')
   }
+  if(report)return <Report id={report} comment close={()=>setReport(null)}/>
   return <div className="sq-notes">
-    <h2 className="heading">岛友纸条 <small>{preview.length}</small></h2>
-    <p className="note mt-1">{post.author.name} · #{post.topic}</p>
+    <h2 className="heading">评论 <small>{preview.length}</small></h2>
     <div className="notes-list" ref={list} aria-live="polite">
       {preview.length===0&&<p className="note text-center my-4">这里还没有纸条，来写第一句吧。</p>}
-      {preview.map(([p,text],i)=><div key={i} className="flex gap-3 items-start">
-        <span className="face"><Avatar look={p.look} className="w-full"/></span>
-        <div className="flex-1 min-w-0"><b>{p===me?'我':p.name}</b><p>{text}</p></div>
+      {preview.map(([p,text,time],i)=><div key={i} className={'flex gap-3 items-start '+(highlight===text&&p!==me?'located':'')}>
+        <Portrait person={p}/>
+        <div className="flex-1 min-w-0"><b>{p===me?'我':p.name}</b> <small>{time&&commentDate(time)}</small><p>{text}</p></div>
+        {p!==me&&<button aria-label="举报评论" onClick={()=>setReport(post.id+'-'+p.name+'-'+text)}><Ellipsis size={18}/></button>}
       </div>)}
     </div>
     <form onSubmit={submit}>
-      <input aria-label="纸条内容" value={draft} maxLength={140} onChange={e=>setDraft(e.target.value)} placeholder="留一句友善的纸条…"/>
+      <input aria-label="纸条内容" value={draft} maxLength={400} onChange={e=>setDraft(e.target.value)} placeholder="留一句友善的纸条…"/>
       <button disabled={!draft.trim()} aria-label="送出纸条"><Send size={18}/></button>
     </form>
+    <small className="block text-end mt-1">{draft.length}/400</small>
+  </div>
+}
+
+export function Report({id,comment,close}){
+  const {reports,report,notify}=usePosts()
+  const [reason,select]=useState('')
+  return <div className="sq-report">
+    <h2 className="heading">{comment?'举报评论':'举报帖子'}</h2>
+    {reports[id]?<p className="note my-5">已经收到你的举报，请勿重复提交。</p>:<>
+      {['广告或垃圾信息','骚扰或辱骂','色情或暴力','诈骗','其他'].map(item=><label key={item}>
+        {item}<input type="radio" name="reason" checked={item===reason} onChange={()=>select(item)}/>
+      </label>)}
+      <button className="primary" disabled={!reason} onClick={()=>{report(id,reason);close();notify('已记录举报 · 本地演示')}}>提交举报</button>
+    </>}
+    <button className="w-full py-3" onClick={close}>取消举报</button>
   </div>
 }
 
