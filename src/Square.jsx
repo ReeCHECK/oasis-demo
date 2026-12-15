@@ -9,7 +9,7 @@ import {VoiceBody,Journal,RecordCover,scopeIcons,usePlayer} from './SquareMedia'
 import {tribes,records,audiences,elapsed,reward} from './squareData'
 import './square.css'
 
-const pages=[[Waves,'海风瞬间'],[TreePalm,'环礁兴趣圈'],[Flame,'正在热聊的篝火']]
+const pages=[[Waves,'海风瞬间'],[TreePalm,'环礁兴趣圈']]
 function ShellButton({onClick,active,count}){
   return <button aria-label={'共鸣贝壳 '+count} aria-pressed={active} onClick={onClick} className="shell-action">
     <Shell size={17} fill={active?'#ffcb835c':'none'}/>共鸣贝壳<span>{count}</span>
@@ -111,8 +111,8 @@ function TribeList({joined,toggle,enter,me}) {
   </div>
 }
 
-export function Square({initial=0,feed,live,me,open,joined,setJoined,reactions,patch,notify,panel,sand}){
-  const [view,setView]=useState(initial)
+export function Square({initial=0,feed,me,open,joined,setJoined,reactions,patch,notify,panel,sand}){
+  const [view,setView]=useState(initial>1?0:initial)
   const [tribe,setTribe]=useState(null)
   const player=usePlayer(notify,panel)
   function change(view,tribe=null){
@@ -131,8 +131,8 @@ export function Square({initial=0,feed,live,me,open,joined,setJoined,reactions,p
     setJoined(already?joined.filter(v=>v!==i):[...joined,i])
     notify((already?'已退出':'已加入')+tribes[i].name)
   }
-  const items=view===2?live:tribe===null?feed:feed.filter(p=>p.tribe===tribe)
-  return <section className="square arrive" aria-label="广场">
+  const items=tribe===null?feed:feed.filter(p=>p.tribe===tribe)
+  return <section className="square arrive relative" aria-label="广场">
     <div className="sq-top">
       <h1 className="heading">广场</h1>
       <svg width="46" height="25" viewBox="0 0 46 25" aria-hidden="true"><Glint x={11} y={12} r={6}/><Glint x={22} y={6} r={3}/><Glint x={31} y={14} r={2}/></svg>
@@ -150,8 +150,33 @@ export function Square({initial=0,feed,live,me,open,joined,setJoined,reactions,p
           <button onClick={()=>toggle(tribe)}>{joined.includes(tribe)?'已加入':'+ 加入'}</button>
         </div>}
         {!items.length&&<p className="text-center note py-10">这里暂时没有可见的内容</p>}
-        {items.map(post=><Moment key={post.id} {...{post,open,player,patch}} reaction={reactions[post.id]} live={view===2}/>)}
+        {items.map(post=><Moment key={post.id} {...{post,open,player,patch}} reaction={reactions[post.id]} live={false}/>)}
       </>}
+    </div>
+    {/* Floating clean flat + Publish FAB in bottom-right of Square */}
+    <button className="sq-fab" onClick={()=>open('publish')} aria-label="发布" title="发布海风瞬间">
+      <Plus size={26} strokeWidth={2.5}/>
+    </button>
+  </section>
+}
+
+export function Party({live,open,reactions,patch,notify,panel}){
+  const [kind,setKind]=useState('all')
+  const player=usePlayer(notify,panel)
+  const filters=[['all','全部聚会'],['ludo','桌游篝火'],['chat','海边闲聊'],['women','女士贝壳湾']]
+  const rooms=kind==='all'?live:live.filter(p=>p.theme===kind)
+  return <section className="square arrive relative" aria-label="聚会">
+    <div className="sq-top">
+      <h1 className="heading">聚会</h1>
+      <svg width="46" height="25" viewBox="0 0 46 25" aria-hidden="true"><Glint x={11} y={12} r={6}/><Glint x={22} y={6} r={3}/><Glint x={31} y={14} r={2}/></svg>
+      <button className="star-balance" onClick={()=>open('publish')}><Plus size={15}/>发起聚会</button>
+    </div>
+    <nav className="sq-tabs" aria-label="聚会分类">
+      {filters.map(([k,label])=><button key={k} aria-pressed={kind===k} onClick={()=>setKind(k)}>{label}</button>)}
+    </nav>
+    <div className="sq-scroll" key={kind}>
+      {!rooms.length&&<p className="text-center note py-10">这一类篝火暂时散场了，去发起一场吧</p>}
+      {rooms.map(post=><Moment key={post.id} {...{post,open,player,patch}} reaction={reactions[post.id]} live/>)}
     </div>
   </section>
 }

@@ -2,7 +2,7 @@ import React,{useState,useRef,useEffect,memo} from 'react'
 import {Orbit,Sparkles,Dices,Music2,Flower2,BookOpen,Camera,Cat,Coffee,Mountain,Stars,Sailboat,Filter,LocateFixed,ChevronRight,Flame,ArrowRight,Check,Radio} from 'lucide-react'
 import {DioramaIsland,DioramaPartyIsland,resolveIslandTheme} from './DioramaIsland'
 import {WEATHER_BG} from './dioramaAssets'
-import {MiniLighthouseIcon,Compass3DIcon,WeatherBadgeIcon} from './Icons'
+import {MiniLighthouseIcon,Compass3DIcon,WeatherBadgeIcon,PaperBoat3DIcon} from './Icons'
 import {Lantern,scatter} from './Sea'
 import {Dots} from './Entry'
 import {colors,freshFilter,moods} from './data'
@@ -221,11 +221,12 @@ export function Filters({filter,apply,map}) {
   </div>
 }
 
-export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,boats,filter,guide,finish}){
+export function OceanMap({backHome,me,neighbors,contacts=[],lit,toggle,area,changeArea,open,boats,filter,guide,finish}){
   const [stream,choose]=useState(0),[step,setStep]=useState(0)
   const [weather,setWeather]=useState('sunny')
   const {ref,away,reset,handlers}=useRoaming(area)
   const timer=useRef(),[refreshing,setRefreshing]=useState(false)
+  const [filterGen,setFilterGen]=useState(0)
 
   useEffect(()=>()=>clearTimeout(timer.current),[])
 
@@ -249,16 +250,39 @@ export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,
     timer.current=setTimeout(()=>{changeArea();setRefreshing(false)},530)
   }
 
+  function selectStream(i){
+    if(i===stream)return
+    setRefreshing(true)
+    clearTimeout(timer.current)
+    timer.current=setTimeout(()=>{
+      choose(i)
+      setFilterGen(g=>g+1)
+      reset()
+      setRefreshing(false)
+    },260)
+  }
+
   const activeFilter=!!filter.score||filter.mood!==null
-  const matches=p=>(stream===0||p.streams.includes(stream))&&(!activeFilter||p.score>=filter.score&&(filter.mood===null||p.mood===filter.mood))
-  const userIsles=neighbors.slice(0,9)
-  const nodes=[...userIsles,...partyIslands].slice(0,12)
+  const matches=p=>(stream===0||p.streams.includes(stream))&&(!activeFilter||(!p.id&&p.score>=filter.score&&(filter.mood===null||p.mood===filter.mood)))
+  const baseUsers=neighbors.slice(0,9).filter(Boolean)
+  let nodes
+  if(stream===0&&!activeFilter){
+    nodes=[...neighbors.slice(0,9),...partyIslands].slice(0,12)
+  }else{
+    // Refresh current sea keeping ONLY islands matching the selected stream / filter
+    const matchedUsers=baseUsers.filter(matches)
+    const seen=new Set(matchedUsers.map(p=>p.name))
+    const extraUsers=contacts.filter(p=>p&&!seen.has(p.name)&&matches(p))
+    const matchedParties=partyIslands.filter(matches)
+    nodes=[...matchedUsers,...extraUsers].slice(0,12-matchedParties.length).concat(matchedParties)
+  }
   const coords=locations[area%locations.length]
   const visibleCount=nodes.filter(Boolean).length
-  const empty=nodes.every(p=>!p||!matches(p))
+  const empty=visibleCount===0
   const stage=guide?step:-1
   const inert=guide?'':undefined
   const meta=weatherMeta[weather]
+  const streamLabel=stream>0?` · ${streams[stream][1]}`:''
 
   return <section className={`ocean weather-${weather} flex-1 min-h-0 relative flex flex-col stage-${stage}`} aria-label="荧光星海群岛地图" data-weather={weather}>
     <ArchipelagoSky weather={weather}/>
@@ -268,20 +292,20 @@ export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,
         {lit?'灯亮 · 放下栈桥':'熄灯 · 收起栈桥'}<i className="switch"/>
       </button>
       <div className="flex items-center gap-2">
-        <button className="quota" onClick={()=>open('quota')} aria-label={`今日顺风纸船 ${boats}/5`}><Sailboat size={17}/><span dir="ltr">{boats}<small>/5</small></span></button>
+        <button className="quota" onClick={()=>open('quota')} aria-label={`今日顺风纸船 ${boats}/5`}><PaperBoat3DIcon size={22} sent={boats===0}/><span dir="ltr">{boats}<small>/5</small></span></button>
         <button className={'circle-btn '+(activeFilter?'filtered':'')} aria-label="筛选海岛" onClick={()=>open('filters')}><Filter size={16}/></button>
       </div>
     </div>
     <div className="currents relative z-[4]" inert={inert} onWheel={e=>{
       if(Math.abs(e.deltaY)>Math.abs(e.deltaX))e.currentTarget.scrollBy({left:document.dir==='rtl'?-e.deltaY:e.deltaY})
     }}>
-      {streams.map(([Icon,name],i)=><button key={name} onClick={e=>{choose(i);reset();e.currentTarget.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}} aria-pressed={stream===i}>
+      {streams.map(([Icon,name],i)=><button key={name} onClick={e=>{selectStream(i);e.currentTarget.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})}} aria-pressed={stream===i}>
         <Icon size={14}/>{name}
       </button>)}
     </div>
     <div inert={inert} className="map-window" {...handlers}>
       <div className="env-hud">
-        <span className="sea-pill">{seaNames[area%seaNames.length]} · {visibleCount}座海岛</span>
+        <span className="sea-pill">{seaNames[area%seaNames.length]}{streamLabel} · {visibleCount}座海岛</span>
         <button type="button" className="weather-pill" onClick={e=>{e.stopPropagation();cycleWeather()}} aria-label={`当前海域天气：${meta.label}，每 8 秒随机切换`}>
           <WeatherBadgeIcon mode={weather} size={15}/>
           <span>{meta.label}</span>
@@ -297,8 +321,8 @@ export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,
             const isParty=!!p.id
             const theme=isParty?null:resolveIslandTheme(p,used)
             if(theme)used.add(theme.key)
-            return <button key={`${area}-${p.name}`}
-              className={`map-node ${isParty?'fire party':'isle'} ${matches(p)?'':'faded'}`}
+            return <button key={`${area}-${filterGen}-${p.name}`}
+              className={`map-node ${isParty?'fire party':'isle'}`}
               aria-label={isParty?p.name+' '+p.count:p.name+' · '+p.score+'%'}
               style={{
                 insetInlineStart:x/1040*100+'%',
@@ -324,7 +348,7 @@ export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,
         })()}
       </div>
       {empty&&<button className="no-hits" onClick={()=>open('filters')}>这片海域暂无匹配 · 调整筛选</button>}
-      {refreshing&&<div className="wave" aria-hidden="true"><span>正在驶入新海域…</span></div>}
+      {refreshing&&<div className="wave" aria-hidden="true"><span>正在刷新海域…</span></div>}
     </div>
     <div inert={inert} className="launch-row relative z-[4]">
       {!away&&<button className="circle-btn recenter" onClick={backHome} aria-label="返回同频星海"><Orbit size={18}/></button>}

@@ -130,3 +130,62 @@ export function WeatherBadgeIcon({mode='sunny',size=16}){
     <circle cx="17.5" cy="6.2" r="1.2" fill="#fff7c2"/><circle cx="20" cy="9.5" r=".8" fill="#b8eaff"/>
   </svg>
 }
+
+export function TabPartyIcon({active,className}){
+  const p=usePrefix('tpt')
+  return <svg className={className} viewBox="0 0 32 32" width="24" height="24" aria-hidden="true">
+    <defs>
+      <radialGradient id={p+'fl'} cx=".45" cy=".35" r=".7">
+        <stop stopColor={active?'#fff7a8':'#dbe6ee'}/><stop offset=".5" stopColor={active?'#ffa63d':'#8fa8ba'}/><stop offset="1" stopColor={active?'#e84f35':'#4e6a7e'}/>
+      </radialGradient>
+      <linearGradient id={p+'lg'} x2="1" y2="1">
+        <stop stopColor={active?'#c47c45':'#6f8494'}/><stop offset="1" stopColor={active?'#6e3b22':'#3b5060'}/>
+      </linearGradient>
+    </defs>
+    {active&&<ellipse cx="16" cy="22" rx="12" ry="5" fill="#ff9e3d" opacity=".28"/>}
+    <path d="M7 24.5L25 20.5M7 20.5L25 24.5" stroke={`url(#${p}lg)`} strokeWidth="3.4" strokeLinecap="round"/>
+    <path d="M16 5.5C21.5 10.2 24.2 15.2 22.8 19.6C21.5 23.2 18.8 24.6 16 24.6C13.2 24.6 10.5 23.2 9.2 19.6C7.8 15.2 10.5 10.2 16 5.5Z" fill={`url(#${p}fl)`}/>
+    <path d="M16 11.8C18.6 14.6 19.6 17.5 18.8 20.2C18.2 21.8 17.1 22.6 16 22.6C14.9 22.6 13.8 21.8 13.2 20.2C12.4 17.5 13.4 14.6 16 11.8Z" fill={active?'#fff7bd':'#e4eef5'}/>
+    <circle cx="9" cy="11" r="1.3" fill={active?'#ffe48f':'#8faab8'}/>
+    <circle cx="23.5" cy="9.5" r="1.1" fill={active?'#8af7e8':'#8faab8'}/>
+  </svg>
+}
+
+export function PaperBoat3DIcon({size=42,sent=false,className}){
+  const p=usePrefix('pb')
+  return <svg className={`paper-boat-3d${sent?' is-sent':''} ${className||''}`} viewBox="0 0 64 52" width={size} height={Math.round(size*52/64)} aria-hidden="true">
+    <defs>
+      <radialGradient id={p+'w'} cx=".5" cy=".5" r=".5">
+        <stop stopColor="#6cf2e4" stopOpacity=".5"/><stop offset="1" stopColor="#1b8096" stopOpacity="0"/>
+      </radialGradient>
+      <linearGradient id={p+'sailL'} x1="0" y1="0" x2="1" y2="1">
+        <stop stopColor="#fffef5"/><stop offset=".6" stopColor="#ffeab8"/><stop offset="1" stopColor="#e8b86b"/>
+      </linearGradient>
+      <linearGradient id={p+'sailR'} x1="0" y1="0" x2="1" y2="1">
+        <stop stopColor="#ffe8ad"/><stop offset=".65" stopColor="#e5a753"/><stop offset="1" stopColor="#b57130"/>
+      </linearGradient>
+      <linearGradient id={p+'hullL'} x1="0" y1="0" x2="1" y2="1">
+        <stop stopColor="#fff7df"/><stop offset=".55" stopColor="#f5cb82"/><stop offset="1" stopColor="#d48e44"/>
+      </linearGradient>
+      <linearGradient id={p+'hullR'} x1="0" y1="0" x2="1" y2="1">
+        <stop stopColor="#e09f4c"/><stop offset="1" stopColor="#9c5b24"/>
+      </linearGradient>
+    </defs>
+    {/* Water shadow & ripple */}
+    <ellipse cx="32" cy="43" rx="25" ry="6.5" fill={`url(#${p}w)`}/>
+    <path d="M12 43.5Q32 48 52 43.5" stroke="#a6fff4" strokeOpacity=".55" strokeWidth="1.4" strokeLinecap="round" fill="none"/>
+    {/* Back hull cavity */}
+    <path d="M11 29L32 23L53 29L32 35Z" fill="#a86a2f"/>
+    {/* Center origami sail */}
+    <path d="M32 6L18 31L32 34Z" fill={`url(#${p}sailL)`}/>
+    <path d="M32 6L46 31L32 34Z" fill={`url(#${p}sailR)`}/>
+    {/* Front folded origami hull */}
+    <path d="M6 27L32 33L25 42L14 40Z" fill={`url(#${p}hullL)`}/>
+    <path d="M58 27L32 33L39 42L50 40Z" fill={`url(#${p}hullR)`}/>
+    <path d="M14 40L32 33L50 40Q32 44 14 40Z" fill="#c9863e"/>
+    {/* Crisp origami fold specular edges */}
+    <path d="M32 6V34M6 27L32 33L58 27" stroke="#fffdf4" strokeOpacity=".82" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+    {!sent&&<path d="M47 11L48.3 14.2L51.5 15.5L48.3 16.8L47 20L45.7 16.8L42.5 15.5L45.7 14.2Z" fill="#fff6bd"/>}
+  </svg>
+}
+

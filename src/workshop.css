@@ -324,3 +324,42 @@
 .wk-diy-chip.is-locked{opacity:.76;border-style:dashed;border-color:#ffd48266;color:#ffe6b5}
 .wk-swatch{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 1px 2px #ffffff66,0 0 4px #00000044;flex:none}
 
+/* Live 2.5D Synced Island Stage in 海岛工坊 */
+.wk-25d-stage{position:relative;width:100%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0e2e46}
+.wk-25d-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%;transition:filter .4s}
+.wk-zoom .wk-25d-bg{filter:blur(8px) brightness(.72);transform:scale(1.08)}
+.wk-zoom .wk-25d-isle-wrap,.wk-zoom .wk-25d-summary{opacity:0;pointer-events:none}
+.wk-25d-isle-wrap{position:relative;width:72%;max-width:270px;margin-top:26px;animation:wk-appear .38s ease-out;transition:opacity .25s}
+.wk-25d-isle{width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 16px 24px #03152688)}
+.wk-25d-beacon{position:absolute;left:35%;top:22%;width:0;height:0;pointer-events:none;z-index:3}
+.wk-25d-coral{position:absolute;inset:54% 6% 4%;border-radius:50%;background:radial-gradient(ellipse,#ff8c8255,#5ce6d838 55%,transparent 75%);pointer-events:none;mix-blend-mode:screen}
+.wk-25d-glass{position:absolute;inset:12% 24% 38%;border-radius:50%;background:radial-gradient(circle,#b8fff755,transparent 70%);pointer-events:none;mix-blend-mode:screen}
+.wk-25d-crane{position:absolute;inset-inline-start:6%;bottom:2%;z-index:4;animation:float 3.6s ease-in-out infinite}
+.wk-25d-pet-tag{
+  position:absolute;inset-inline-end:6%;bottom:8%;z-index:4;
+  padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:600;
+  background:#0a253cd9;color:#ffe4a3;border:1px solid #ffd68a66;backdrop-filter:blur(8px)
+}
+.wk-25d-summary{
+  position:absolute;bottom:26px;inset-inline:16px;z-index:5;
+  display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+  padding:5px 12px;border-radius:99px;background:#092136c4;backdrop-filter:blur(10px);
+  border:1px solid #a8f0ea36;font-size:11px;color:#d6eef5
+}
+.wk-25d-summary b{color:#8af7e6;font-weight:650}
+
+/* Synced headwear & outfit pill on bust portrait */
+.wk-wear-hat{position:absolute;top:2%;left:50%;transform:translateX(-50%);width:54%;max-width:146px;pointer-events:none;z-index:4;filter:drop-shadow(0 6px 10px #04152666)}
+.wk-hat-hijab{top:0;width:62%;max-width:166px}
+.wk-wear-pill{
+  position:absolute;bottom:28px;inset-inline-start:16px;z-index:5;
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;
+  font-size:11px;font-weight:550;color:#fffaf0;background:#0a2439cf;backdrop-filter:blur(10px);
+  border:1px solid #a8f0ea38
+}
+.wk-wear-pill i{width:9px;height:9px;border-radius:50%;border:1px solid #ffffff88;flex:none}
+.wk-25d-thumb{width:100%;height:58px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px}
+.wk-25d-thumb img{width:92%;height:92%;object-fit:contain;filter:drop-shadow(0 4px 8px #03152666)}
+.wk-25d-svg{height:54px;width:auto;filter:drop-shadow(0 5px 8px #03152666)}
+
+

@@ -187,6 +187,7 @@ def check_social(browser):
     tap('开麦')
     tap('静音')
     tap('离开房间')
+    tap('广场',True)
     tap('发布',True)
     tap('写心情漂流文字')
     p.get_by_label('动态内容').fill('去栈桥听雨。')

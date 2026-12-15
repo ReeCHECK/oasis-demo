@@ -1,11 +1,11 @@
 import React,{useState,useRef} from 'react'
-import {Shell,MessageCircle,ChevronUp,ChevronRight,SlidersHorizontal,PenLine,RefreshCw,Map,Navigation,Moon,Radio} from 'lucide-react'
-import {Orbit} from './Orbit'
+import {Shell,MessageCircle,ChevronUp,ChevronRight,SlidersHorizontal,PenLine,RefreshCw,Map,Navigation,Moon,Radio,ArrowRight} from 'lucide-react'
 import {Shortcuts} from './Shortcuts'
 import {Avatar} from './Island'
 import {Wordmark} from './Sea'
+import {WEATHER_BG,ISLAND_ART} from './dioramaAssets'
 import {elapsed} from './squareData'
-import {beaconBadge,colors,dockModes,effectiveDockMode,lighthouseSpec,moods} from './data'
+import {colors,dockModes,effectiveDockMode,lighthouseSpec} from './data'
 import './home.css'
 
 const entries=[
@@ -15,6 +15,7 @@ const entries=[
   ['roam',20,27,'海边日记','48 分钟前','今天没有拍照。坐在礁石上看完了整场日落，才发现自己很久没有这样发呆了。',[]],
   ['sound',23,17,'今晚的歌','1 小时前','喜欢独自坐末班车，看窗户上映着的自己。你们有没有一首只在夜里听的歌？',[]]
 ]
+
 function Confession({post,open,reaction={},patch}){
   const {author,id,own}=post
   const visit=()=>own?open('own'):open('neighbor',author)
@@ -34,13 +35,15 @@ function Confession({post,open,reaction={},patch}){
     </footer>
   </article>
 }
-export function Home({me,all,contacts,feed,open,showMap,filter,goSquare,lit,toggle,patch,reactions,panel}){
+
+export function Home({me,all,contacts,feed,open,showMap,filter,goSquare,goParty,lit,toggle,patch,reactions}){
   const [shift,rotate]=useState(0)
   const [latest,sort]=useState(false)
   const [reading,read]=useState(false)
   const page=useRef(),list=useRef()
   const users=contacts.filter(p=>p.score>=filter.score&&(filter.mood===null||filter.mood===p.mood))
   const filtered=filter.score||filter.mood!==null
+  const featured=users.length?Array.from({length:Math.min(8,users.length)},(_,i)=>users[(shift*4+i)%users.length]):[]
   const posts=entries.filter(([,i])=>contacts.includes(all[i])).map(([id,i,shells,topic,time,text,notes])=>({
     id,author:all[i],shells,topic,time,text,notes:notes.filter(([j])=>contacts.includes(all[j]))
   }))
@@ -51,39 +54,73 @@ export function Home({me,all,contacts,feed,open,showMap,filter,goSquare,lit,togg
   const modeLabel=dockModes.find(d=>d.id===mode)?.short||'开放靠岸'
   const spec=lighthouseSpec(me||{})
   const beaconColor=lit?(colors[me?.mood]??spec.color):'#7c94b0'
+
   function go(key){
     if(key==='journal')return list.current.scrollIntoView({block:'start',behavior:'smooth'})
     if(key==='voice')return open('voice')
-    goSquare(key==='live'?2:1)
+    if(key==='live')return goParty?.()
+    goSquare(1)
   }
+
   return <section className="home-sea arrive" ref={page} onScroll={e=>{read(list.current.getBoundingClientRect().top<=e.currentTarget.getBoundingClientRect().top+56)}}>
     <header className="sea-head">
       <button onClick={showMap} aria-label="群岛地图"><Map size={16}/>群岛地图</button>
       <Wordmark/>
       <button aria-pressed={!!filtered} onClick={()=>open('filters')}><SlidersHorizontal size={15}/>筛选</button>
     </header>
-    <div className="pearl">
-      <Orbit users={users} open={open} paused={!!panel} shift={shift}/>
-      {!users.length&&<button className="orb-empty" onClick={()=>open('filters')}>暂无匹配 · 调整筛选</button>}
-      <div className="sea-stats">
-        <button className="sonar" aria-label={lit?'灯亮 · 放下栈桥':'熄灯 · 收起栈桥'} aria-pressed={lit} onClick={toggle}>{lit?<Radio size={19}/>:<Moon size={17}/>}</button>
-        <span><i/><strong>{users.length}</strong>{filtered?' 位匹配岛友':' 位岛友在线'}</span>
-        <button aria-label="旋转星海，换一批岛友" onClick={()=>rotate(shift+1)}><RefreshCw size={16}/></button>
+
+    {/* Redesigned Coastal Archipelago Hub (replaces old Orbit planet) */}
+    <div className="home-hub">
+      <div className="home-hero-card">
+        <img src={WEATHER_BG.sunny} alt="" className="home-hero-bg" draggable={false}/>
+        <img src={ISLAND_ART.music} alt="" className="home-hero-isle" draggable={false}/>
+        <div className="home-hero-body">
+          <div className="home-hero-top">
+            <span className="home-online"><i/><strong>{users.length}</strong>{filtered?' 位匹配岛友':' 位岛友在线'}</span>
+            <button className="sonar" aria-label={lit?'灯亮 · 放下栈桥':'熄灯 · 收起栈桥'} aria-pressed={lit} onClick={toggle}>
+              {lit?<Radio size={17}/>:<Moon size={16}/>}
+            </button>
+          </div>
+          <h2>探索附近海域的 12 座海岛</h2>
+          <p>晴雨星夜自由切换 · 发现同频邻岛与篝火聚会</p>
+          <button className="primary home-sail-btn" onClick={showMap}>
+            进入群岛海域<ArrowRight size={16} className="rtl:rotate-180"/>
+          </button>
+        </div>
       </div>
+
+      {/* Live Lighthouse Console Bar */}
       <button className="beacon-bar" onClick={()=>open('beacon')} aria-label="打开灯塔中枢：光质测试、摩斯光语与状态">
         <i style={{color:beaconColor}}/>
         <span className="beacon-state">{spec.short} · {modeLabel}</span>
         <span className="beacon-text">{spec.hz} · {me?.signal||spec.morse}</span>
         <span className="beacon-action">灯塔台<ChevronRight size={13} className="rtl:rotate-180"/></span>
       </button>
+
+      {/* Nearby Resonant Islanders Strip */}
+      <div className="home-peers-wrap">
+        <div className="home-peers-head">
+          <span>附近同频岛友</span>
+          <button type="button" aria-label="换一批岛友" onClick={()=>rotate(shift+1)}><RefreshCw size={13}/>换一批</button>
+        </div>
+        {featured.length?<div className="home-peers">
+          {featured.map(p=><button key={p.name} className="home-peer" onClick={()=>open('neighbor',p)}>
+            <span className="home-peer-av" style={{borderColor:colors[p.mood]}}><Avatar look={p.look}/></span>
+            <b>{p.name}</b>
+            <small>{p.score}%</small>
+          </button>)}
+        </div>:<button className="orb-empty !static !translate-x-0 w-full" onClick={()=>open('filters')}>暂无匹配 · 调整筛选</button>}
+      </div>
     </div>
+
     <Shortcuts go={go}/>
+
     <section className={'whispers'+(reading?' reading':'')} ref={list}>
       <div className="whispers-title">
         <h2>树洞</h2>
         <button aria-pressed={!latest} onClick={()=>sort(false)}>推荐</button>
         <button aria-pressed={latest} onClick={()=>sort(true)}>最新</button>
-        {reading&&<button className="back-globe" aria-label="返回同频星海" onClick={()=>page.current.scrollTo({top:0,behavior:'smooth'})}><ChevronUp size={17}/></button>}
+        {reading&&<button className="back-globe" aria-label="返回顶部" onClick={()=>page.current.scrollTo({top:0,behavior:'smooth'})}><ChevronUp size={17}/></button>}
         <button className="write-tree" onClick={()=>open('write')}><PenLine size={14}/>写树洞</button>
       </div>
       {stream.map(post=><Confession key={post.id} {...{post,open,patch}} reaction={reactions[post.id]}/>)}

@@ -9,7 +9,7 @@ import {Journey} from './Journey'
 import {Home} from './Home'
 import {OceanMap,Filters} from './Map'
 import {Social} from './Social'
-import {Square,Notes,SquareInfo} from './Square'
+import {Square,Party,Notes,SquareInfo} from './Square'
 import {Publish} from './Publish'
 import {squareFeed} from './squareData'
 import {Tabbar,BoatLog,ChooseMood} from './Tabs'
@@ -181,7 +181,6 @@ function App(){
     notify(lit?'已收起木栈桥，进入勿扰潜航':'灯塔已点亮，欢迎靠岸')
   }
   function choose(i){
-    if(i===2)return open('publish')
     setMap(false);setChannel(0);tabTo(i)
   }
   function sendBoat(description,blob){
@@ -215,7 +214,7 @@ function App(){
     scope:()=> <SquareInfo panel={panel} post={selection} close={close}/>,
     sand:()=> <SquareInfo panel={panel} sand={sand}/>,
     tribeBoundary:()=> <SquareInfo panel={panel} close={close}/>,
-    quota:()=> <BoatLog log={log} boats={boats}/>,
+    quota:()=> <BoatLog log={log} boats={boats} contacts={contacts} send={send} notify={notify}/>,
     archive:()=> <Archive {...{archive,open}}/>,
     safety:()=> <Safety {...{harbor,all,me,setMe}}/>,
     atoll:()=> <PrivateAtoll {...{me,setMe,threads,group,close,notify}}/>,
@@ -233,10 +232,11 @@ function App(){
       {page===5&&<Auth me={me} update={update} login={login} submit={enter} notify={notify}/>}
       {page===6&&<>
         {tab===0&&!map&&!guide?<Home {...{me,all,contacts,feed,open,filter,lit,toggle,patch,reactions,panel}} showMap={()=>setMap(true)}
-          goSquare={i=>{setChannel(i);tabTo(1)}}/>:
-          tab===0?<OceanMap backHome={()=>setMap(false)} {...{me,neighbors,lit,toggle,area,open,boats,filter,guide}} changeArea={()=>{const next=(area+1)%4;setArea(next);notify('已驶入'+['琉璃湾','珊瑚湾','月光湾','星潮湾'][next]+' · 已刷新 12 座海岛')}}
+          goSquare={i=>{setChannel(i);tabTo(1)}} goParty={()=>tabTo(2)}/>:
+          tab===0?<OceanMap backHome={()=>setMap(false)} {...{me,neighbors,contacts,lit,toggle,area,open,boats,filter,guide}} changeArea={()=>{const next=(area+1)%4;setArea(next);notify('已驶入'+['琉璃湾','珊瑚湾','月光湾','星潮湾'][next]+' · 已刷新 12 座海岛')}}
             finish={()=>{showGuide(false);light(true);notify('欢迎靠岸，你的海岛已开放')}}/>:
           tab===1?<Square initial={channel} key={posts[0]?.id||'feed'} {...{feed,live,me,open,joined,setJoined,reactions,patch,notify,panel,sand}}/>:
+          tab===2?<Party {...{live,open,reactions,patch,notify,panel}}/>:
           tab===3?<Inbox {...{harbor,open,openThread}}/>:
           <Profile {...{me,open,toggle,lit,day,logout,sand,group,threads,choose,feed,notify,panel,reactions,patch}} toggleDay={()=>setDay(!day)}/>}
         <Tabbar me={me} tab={tab} choose={choose} guide={guide} unread={threads.some(t=>t.unread)}/>

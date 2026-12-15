@@ -26,3 +26,23 @@
 .day .hobbies{padding:3px 6px;border-radius:12px;background:#13475e96}
 @media(max-width:350px){.sheet{padding-inline:15px}}
 .tab-unread{position:absolute;inset-inline-start:calc(50% + 7px);top:2px;width:8px;height:8px;background:linear-gradient(135deg,#ffd387,#ff8c66);border-radius:50%;box-shadow:0 0 0 2px #0c1426,0 0 8px #ffa66388}
+
+/* 3D Paper Boat fleet & random greeting sender */
+.paper-boat-3d{transition:opacity .3s ease,filter .3s ease,transform .25s ease;filter:drop-shadow(0 4px 8px #04192a55)}
+.paper-boat-3d.is-sent{opacity:.3;filter:grayscale(.95) brightness(.8)}
+.boat-fleet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:16px 0 18px}
+.boat-slot{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border-radius:14px;background:#102f4799;border:1px solid #9feae424}
+.boat-slot.is-sent{background:#0b213370;border-color:#8cb8cc14}
+.boat-slot span{font-size:10px;color:#cde8f0}
+.boat-slot.is-sent span{color:#7895a8;opacity:.7}
+.boat-compose{padding:13px;border-radius:18px;background:linear-gradient(150deg,#153c56e0,#0f2a40eb);border:1px solid #96ebe430;display:flex;flex-direction:column;gap:9px}
+.boat-compose-head{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;color:#ffe6a6}
+.boat-compose-head span{display:inline-flex;align-items:center;gap:5px}
+.boat-compose-head small{font-weight:450;color:#9ed4e0}
+.boat-compose textarea{width:100%;border-radius:12px;padding:10px 12px;background:#0a2236c4;border:1px solid #9ee6e829;color:#fffaf0;font-size:13.5px;line-height:1.5;resize:none}
+.boat-compose textarea:focus{border-color:#6ef0dc;outline:none}
+.boat-prompts{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.boat-prompts button{flex:none;font-size:11px;padding:5px 10px;border-radius:99px;background:#12354eb8;border:1px solid #a8e4e826;color:#d2ebf2;white-space:nowrap}
+.boat-send-btn{min-height:42px!important;font-size:14px!important}
+.boat-log-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#102d4499;border:1px solid #9ee4e81a}
+

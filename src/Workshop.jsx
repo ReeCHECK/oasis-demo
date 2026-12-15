@@ -2,9 +2,9 @@ import {quickChange,Stage,FaceKit} from './Hayyo'
 import React, {useEffect, useRef, useState} from 'react'
 import {ScanFace, Check, CircleOff, RotateCcw, Shirt, TreePalm, X, Lock, Sparkles, Trophy} from 'lucide-react'
 import {Avatar, skinColors} from './Island'
-import {Panorama} from './Panorama'
 import {Charm} from './Journey'
 import {ISLAND_PRESETS, DIY_MODULES, ISLAND_TASKS, DEFAULT_DIY} from './islandWorkshopData'
+import {WorkshopIslandStage, PortraitWearOverlay, StudioSouvenir, StudioOutfit, StudioHat} from './WorkshopArt'
 import './workshop.css'
 
 const islandPieces = [
@@ -311,7 +311,7 @@ function Scenery({decor, change, diy, changeDiy, notify}) {
         {choices.map(([key,name]) => <Tile key={key} name={name}
           active={i ? decor.pet === key : decor[key]}
           choose={() => change(i ? {pet:key} : {[key]:!decor[key]})}>
-          <Souvenir kind={key}/>
+          <StudioSouvenir kind={key}/>
         </Tile>)}
       </div>
     </section>)}
@@ -340,7 +340,7 @@ function Closet({look, change}) {
       <h3>{label}{key==='outfit' && <small>落日刺绣衫 · 免费试穿</small>}</h3>
       <div className="wk-grid">
         {options.map((name, index) => <Tile key={name} name={name} active={look[key]===index} choose={()=>change({[key]:index})}>
-          {key==='outfit' ? <Outfit index={index}/> : key==='hat' ? <Hat index={index}/> : <Charm number={8+index}/>}
+          {key==='outfit' ? <StudioOutfit index={index}/> : key==='hat' ? <StudioHat index={index}/> : <Charm number={8+index}/>}
         </Tile>)}
       </div>
     </section>)}
@@ -380,8 +380,15 @@ export function Workshop({startFace=false, me, lit, day, close, save, notify}) {
 
   return <section ref={panel} tabIndex={-1} aria-label="海岛工坊与衣橱" aria-modal="true" role="dialog" className="wk-shop">
     <div className={'wk-scene'+(closet?' wk-zoom':'')}>
-      {face?<Stage look={look} change={setLook} zoom={closeup} setZoom={setZoom}/>:<Panorama me={{...me,look,decor,islandDiy:diy}} lit={lit} day={day}/>}
-      {closet && <div className={'wk-figure '+(full?'':'wk-bust')}><Avatar large full={full} look={look}/><button onClick={()=>zoom(!full)}>{full?'看五官':'看全身'}</button></div>}
+      {face?<>
+        <Stage look={look} change={setLook} zoom={closeup} setZoom={setZoom}/>
+        {!closeup&&<PortraitWearOverlay look={look}/>}
+      </>:<WorkshopIslandStage me={me} decor={decor} diy={diy} lit={lit} day={day}/>}
+      {closet && <div className={'wk-figure '+(full?'':'wk-bust')}>
+        <Avatar large full={full} look={look}/>
+        {!full&&<PortraitWearOverlay look={look}/>}
+        <button onClick={()=>zoom(!full)}>{full?'看五官':'看全身'}</button>
+      </div>}
     </div>
     <header>
       <button className="circle-btn" aria-label="取消装扮" onClick={close}><X size={18}/></button>
