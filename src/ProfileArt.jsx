@@ -1,10 +1,10 @@
 import React,{useId} from 'react'
 
 const colors={
-  workshop:['#efffff','#92fff1','#45d9c4','#1676a2'],
-  atoll:['#fff8ff','#efbbff','#af84ff','#6752dd'],
-  gifts:['#fff7d9','#ffbc93','#ff7b86','#d74069'],
-  safety:['#f4ffff','#94e9ff','#63b9ff','#3a67cd']
+  workshop:['#f0fffb','#8ef5dd','#38bfa8','#166f85'],
+  atoll:['#f2fcff','#9de7ff','#3fa6d8','#1b5c96'],
+  gifts:['#fff9e0','#ffd48a','#f07a52','#b84336'],
+  safety:['#f2fff4','#9ef09a','#47b86e','#1e6e58']
 }
 
 export function ProfileIcon({type}){

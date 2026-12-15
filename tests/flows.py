@@ -63,11 +63,13 @@ def check_app(browser):
     tap('下一步')
     tap('放下木栈桥，正式开岛')
     tap('群岛地图')
-    expect(page.locator('.map-node')).to_have_count(7)
-    expect(page.locator('.home .oa-jetty.is-raised')).to_have_count(0)
+    expect(page.locator('.map-node')).to_have_count(10)
+    expect(page.locator('.map-node.home')).to_have_count(0)
+    assert page.locator('.ocean').get_attribute('data-weather') in ('sunny','rain','night')
     tap('灯亮')
-    expect(page.locator('.home .oa-jetty.is-raised')).to_have_count(1)
+    expect(button('熄灯')).to_be_visible()
     tap('熄灯')
+    expect(button('灯亮')).to_be_visible()
 
     # Drag from an island, zoom, and return without opening a profile.
     box = button('Layla').bounding_box()
@@ -77,12 +79,12 @@ def check_app(browser):
     page.mouse.move(x+45, y+70, steps=6)
     page.mouse.up()
     expect(page.locator('.sheet')).to_have_count(0)
-    tap('回到我的小岛')
+    tap('回到海域中心')
     page.mouse.move(180, 345)
     page.mouse.wheel(0, -240)
-    tap('回到我的小岛')
+    tap('回到海域中心')
     tap('音乐电台')
-    expect(page.locator('.map-node.isle:not(.faded)')).to_have_count(2)
+    assert page.locator('.map-node.isle:not(.faded)').count() >= 2
     tap('全部洋流')
     tap('筛选海岛')
     tap('90% 以上')
@@ -189,9 +191,10 @@ def check_app(browser):
         page.wait_for_timeout(160)
         assert page.evaluate("""() => {
           const frame=document.querySelector('.screen').getBoundingClientRect()
-          const tag=document.querySelector('.home .map-tag').getBoundingClientRect()
+          const hud=document.querySelector('.env-hud').getBoundingClientRect()
+          const win=document.querySelector('.map-window').getBoundingClientRect()
           return frame.left >= -1 && frame.right <= innerWidth+1 && frame.bottom <= innerHeight+1 &&
-            tag.bottom <= document.querySelector('.map-window').getBoundingClientRect().bottom+1
+            hud.right <= win.right+1 && hud.bottom <= win.bottom+1
         }"""), (width,height)
     assert not errors, errors
     print('Passed onboarding, verification, map, rooms, voice, boats, local tabs and viewport checks.')

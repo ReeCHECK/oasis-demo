@@ -1,19 +1,24 @@
 import React from 'react'
-import {TreePalm,Orbit,MessageCircle,UserRound,Sailboat,Plus} from 'lucide-react'
+import {Sailboat} from 'lucide-react'
 import {Avatar} from './Island'
+import {TabIslandIcon,TabSquareIcon,TabPublishIcon,TabChatIcon} from './Icons'
 import {colors,moods} from './data'
 import './tabs.css'
 
-const tabs=[[TreePalm,'海岛'],[Orbit,'广场'],[Plus,'发布'],[MessageCircle,'聊天'],[UserRound,'ME']]
+const tabs=['海岛','广场','发布','聊天','ME']
 export function Tabbar({me,tab,choose,guide,unread}){
   return <nav className="tabbar" aria-label="主导航" inert={guide?'':undefined}>
-    {tabs.map(([Icon,label],i)=><button key={label} aria-current={i===tab?'page':undefined} onClick={()=>choose(i)}>
-      {i===2?<span className="publish-mark"><svg viewBox="0 0 44 48" width="36" height="39" aria-hidden="true">
-        <path d="M17 10C13 0 31 0 27 10M13 10H31M13 39H31M16 43H28M13 14H31Q43 24 31 35H13Q1 24 13 14Z" stroke="currentColor" fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-        <path d="M22 18V31M15.5 24.5H28.5" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"/>
-      </svg></span>:i===4?<span className="nav-face"><Avatar look={me.look}/></span>:<Icon size={23} strokeWidth={1.7}/>}
-      {i===3&&unread&&<i className="tab-unread" aria-hidden="true"/>}
-      <span>{label}</span></button>)}
+    {tabs.map((label,i)=>{
+      const active=i===tab
+      return <button key={label} aria-current={active?'page':undefined} onClick={()=>choose(i)}>
+        {i===0&&<TabIslandIcon active={active}/>}
+        {i===1&&<TabSquareIcon active={active}/>}
+        {i===2&&<span className="publish-mark"><TabPublishIcon/></span>}
+        {i===3&&<TabChatIcon active={active}/>}
+        {i===4&&<span className="nav-face"><Avatar look={me.look}/></span>}
+        {i===3&&unread&&<i className="tab-unread" aria-hidden="true"/>}
+        <span>{label}</span></button>
+    })}
   </nav>
 }
 export function ChooseMood({me,open,change}){
