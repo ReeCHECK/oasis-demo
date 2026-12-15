@@ -1,6 +1,7 @@
 import React,{useState,useRef,useEffect,memo} from 'react'
 import {Orbit,Sparkles,Dices,Music2,Flower2,BookOpen,Camera,Cat,Coffee,Mountain,Stars,Sailboat,Filter,LocateFixed,ChevronRight,Flame,ArrowRight,Check} from 'lucide-react'
-import {DioramaIsland,DioramaCampfire} from './DioramaIsland'
+import {DioramaIsland,DioramaCampfire,resolveIslandTheme} from './DioramaIsland'
+import {WEATHER_BG} from './dioramaAssets'
 import {MiniLighthouseIcon,Compass3DIcon,WeatherBadgeIcon} from './Icons'
 import {Glint,Lantern,scatter} from './Sea'
 import {Dots} from './Entry'
@@ -24,13 +25,13 @@ const weatherMeta={
 // indices 4..7 populate the outer waters so users can freely drag/scroll in all directions to discover all 10 islands.
 const locations=[
   // Sea 0: 琉璃湾
-  [[282,315,0.92],[468,335,0.94],[278,612,1.02],[472,625,1.02],[118,225,0.86],[635,240,0.88],[122,505,0.96],[636,515,0.96],[462,478,0.95],[288,468,0.95]],
+  [[282,310,0.96],[470,330,0.96],[278,622,1.06],[474,634,1.06],[110,222,0.88],[640,236,0.88],[114,510,0.98],[642,518,0.98],[464,480,0.98],[286,470,0.98]],
   // Sea 1: 珊瑚湾
-  [[464,312,0.92],[286,338,0.94],[470,618,1.02],[280,624,1.02],[632,230,0.86],[116,248,0.88],[630,508,0.96],[120,520,0.96],[290,478,0.95],[466,466,0.95]],
+  [[466,308,0.96],[284,334,0.96],[472,624,1.06],[278,630,1.06],[636,226,0.88],[112,244,0.88],[634,512,0.98],[116,522,0.98],[288,480,0.98],[468,468,0.98]],
   // Sea 2: 月光湾
-  [[294,308,0.92],[478,340,0.94],[464,622,1.02],[276,612,1.02],[122,235,0.86],[632,228,0.88],[116,516,0.96],[634,504,0.96],[286,465,0.95],[462,482,0.95]],
+  [[292,306,0.96],[476,336,0.96],[466,628,1.06],[274,618,1.06],[116,232,0.88],[636,224,0.88],[112,518,0.98],[638,506,0.98],[284,468,0.98],[464,484,0.98]],
   // Sea 3: 星潮湾
-  [[458,318,0.92],[284,332,0.94],[282,624,1.02],[474,614,1.02],[630,242,0.86],[120,232,0.88],[632,520,0.96],[118,500,0.96],[464,470,0.95],[288,480,0.95]]
+  [[460,314,0.96],[282,328,0.96],[280,630,1.06],[476,620,1.06],[634,238,0.88],[114,228,0.88],[636,522,0.98],[112,502,0.98],[466,472,0.98],[286,482,0.98]]
 ]
 
 const campgrounds=[
@@ -39,86 +40,16 @@ const campgrounds=[
 ]
 
 const ArchipelagoSky=memo(function ArchipelagoSky({weather}){
-  const sunny=weather==='sunny', rain=weather==='rain', night=weather==='night'
   return <div className={'env-backdrop env-'+weather} aria-hidden="true">
-    <svg className="env-svg" viewBox="0 0 390 620" preserveAspectRatio="xMidYMin slice">
-      <defs>
-        <linearGradient id="skySunny" x2="0" y2="1">
-          <stop stopColor="#3c98ed"/><stop offset=".48" stopColor="#7ecbf7"/><stop offset="1" stopColor="#cbeeff"/>
-        </linearGradient>
-        <linearGradient id="skyRain" x2="0" y2="1">
-          <stop stopColor="#4c6175"/><stop offset=".55" stopColor="#778c9e"/><stop offset="1" stopColor="#9db0bf"/>
-        </linearGradient>
-        <linearGradient id="skyNight" x2="0" y2="1">
-          <stop stopColor="#0b1834"/><stop offset=".55" stopColor="#16325e"/><stop offset="1" stopColor="#265080"/>
-        </linearGradient>
-        <linearGradient id="seaSunny" x2="0" y2="1">
-          <stop stopColor="#4bb8df"/><stop offset=".22" stopColor="#228eb8"/><stop offset=".6" stopColor="#1c8ca8"/><stop offset="1" stopColor="#126882"/>
-        </linearGradient>
-        <linearGradient id="seaRain" x2="0" y2="1">
-          <stop stopColor="#638399"/><stop offset=".25" stopColor="#35627c"/><stop offset=".65" stopColor="#26546d"/><stop offset="1" stopColor="#193e54"/>
-        </linearGradient>
-        <linearGradient id="seaNight" x2="0" y2="1">
-          <stop stopColor="#183f6c"/><stop offset=".28" stopColor="#123a63"/><stop offset=".68" stopColor="#0f3357"/><stop offset="1" stopColor="#0b2442"/>
-        </linearGradient>
-        <radialGradient id="sunGlow" cx=".85" cy=".08" r=".45">
-          <stop stopColor="#fffbe0" stopOpacity=".95"/><stop offset=".35" stopColor="#ffe599" stopOpacity=".45"/><stop offset="1" stopColor="#ffe599" stopOpacity="0"/>
-        </radialGradient>
-        <radialGradient id="moonGlow" cx=".76" cy=".11" r=".32">
-          <stop stopColor="#fff8d6" stopOpacity=".65"/><stop offset=".45" stopColor="#9fd2ff" stopOpacity=".24"/><stop offset="1" stopColor="#9fd2ff" stopOpacity="0"/>
-        </radialGradient>
-      </defs>
-
-      {/* Sky dome */}
-      <rect width="390" height="175" fill={sunny?'url(#skySunny)':rain?'url(#skyRain)':'url(#skyNight)'}/>
-      {sunny&&<rect width="390" height="175" fill="url(#sunGlow)"/>}
-      {night&&<rect width="390" height="175" fill="url(#moonGlow)"/>}
-
-      {/* Night stars & crescent moon */}
-      {night&&<g>
-        {scatter(56,77,(r,i)=><circle key={i} cx={r()*390} cy={r()*128} r={.4+r()*1.2} fill={i%4?'#d8ecff':'#ffe7a8'} opacity={.35+r()*.65} className={i%5===0?'twinkle':''} style={{animationDelay:-r()*4+'s'}}/>)}
-        <g transform="translate(296 54)">
-          <circle r="24" fill="#fff5cc" opacity=".16"/>
-          <path d="M9 -12A13 13 0 1 0 14 11A10 10 0 1 1 9 -12Z" fill="#fff8d6"/>
-        </g>
-      </g>}
-
-      {/* Fluffy stylized clouds */}
-      <g className="env-clouds" opacity={sunny?.92:rain?.86:.48}>
-        <g fill={sunny?'#ffffff':rain?'#64788c':'#3b5e8a'}>
-          <path d="M-10 124C4 102 36 98 56 112C70 96 106 100 116 120C132 118 148 128 146 142H-10Z"/>
-          <path d="M242 132C258 110 292 106 314 118C332 102 368 106 382 124C396 122 406 132 404 146H240Z"/>
-        </g>
-        <g fill={sunny?'#eef9ff':rain?'#869cad':'#5078a8'} opacity=".82">
-          <ellipse cx="268" cy="64" rx="42" ry="15"/><ellipse cx="292" cy="58" rx="28" ry="14"/><ellipse cx="246" cy="68" rx="24" ry="10"/>
-          <ellipse cx="78" cy="84" rx="34" ry="12"/><ellipse cx="98" cy="78" rx="22" ry="12"/>
-        </g>
-      </g>
-
-      {/* Distant horizon islands */}
-      <g opacity={night?.55:.82}>
-        <path d="M-8 164Q28 144 68 158Q84 152 106 164Z" fill={sunny?'#6ea88b':rain?'#5b7c7a':'#1f485e'}/>
-        <path d="M312 164Q346 148 398 158V166H312Z" fill={sunny?'#6ea88b':rain?'#5b7c7a':'#1f485e'}/>
-      </g>
-
-      {/* Ocean surface */}
-      <rect y="160" width="390" height="460" fill={sunny?'url(#seaSunny)':rain?'url(#seaRain)':'url(#seaNight)'}/>
-      <line x1="0" y1="160" x2="390" y2="160" stroke={sunny?'#e5fbff':rain?'#b8cad8':'#68a4d4'} strokeOpacity=".48" strokeWidth="1.5"/>
-
-      {/* Moonpath / Sunpath shimmer on sea */}
-      {sunny&&<g fill="#fff8d6" opacity=".32">
-        <ellipse cx="305" cy="186" rx="54" ry="4"/><ellipse cx="296" cy="204" rx="40" ry="3"/><ellipse cx="310" cy="224" rx="28" ry="2.4"/>
-      </g>}
-      {night&&<g fill="#d8eeff" opacity=".28">
-        <ellipse cx="296" cy="184" rx="48" ry="4"/><ellipse cx="292" cy="202" rx="36" ry="3"/><ellipse cx="298" cy="222" rx="24" ry="2.2"/><ellipse cx="294" cy="246" rx="18" ry="2"/>
-      </g>}
-    </svg>
-
-    {/* Animated rain streaks overlay */}
-    {rain&&<div className="env-rain">
+    {WEATHERS.map(w=><img key={w} src={WEATHER_BG[w]} alt="" draggable={false}
+      className={'env-photo'+(weather===w?' is-active':'')}/>)}
+    {weather==='rain'&&<div className="env-rain">
       <div className="rain-layer rain-a"/>
       <div className="rain-layer rain-b"/>
     </div>}
+    {weather==='night'&&<svg className="env-stars" viewBox="0 0 390 220" preserveAspectRatio="xMidYMin slice">
+      {scatter(28,91,(r,i)=><circle key={i} cx={r()*390} cy={r()*140} r={.6+r()*1.1} fill={i%3?'#e3f2ff':'#ffe7a3'} opacity={.4+r()*.6} className="twinkle" style={{animationDelay:-r()*4+'s'}}/>)}
+    </svg>}
   </div>
 })
 
@@ -313,30 +244,35 @@ export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,
       </div>
       <div className="map-plane" ref={ref}>
         <SeaDecor weather={weather}/>
-        {nodes.map((p,i)=>{
-          if(!p)return null
-          const [x,y,scale=1]=coords[i]||[375,480,1]
-          const isFire=!!p.id
-          return <button key={`${area}-${p.name}`}
-            className={`map-node ${isFire?'fire':'isle'} ${matches(p)?'':'faded'}`}
-            aria-label={isFire?p.name+' '+p.count:p.name+' · '+p.score+'%'}
-            style={{
-              insetInlineStart:x/750*100+'%',
-              top:y/960*100+'%',
-              '--s':scale,
-              animationDelay:`${i*45}ms`
-            }}
-            onClick={()=>open(p.id||'neighbor',p)}>
-            {!isFire?<>
-              <DioramaIsland variant={p.variant} mood={colors[p.mood]} weather={weather} className="node-art"/>
-              <span className="map-tag"><i className="gem" style={{color:colors[p.mood]}}/>{p.name}<b>{p.score}%</b></span>
-              <span className="hobbies">{p.interests.slice(0,2).map((idx,j)=>{const Icon=interestIcons[idx];return <Icon key={idx} size={12} color={j?'#ffe09e':'#b6fff2'}/>})}</span>
-            </>:<>
-              <DioramaCampfire tea={p.id==='tea'} weather={weather} className="node-art"/>
-              <span className={'map-tag '+p.id}>{p.id==='tea'?<Flower2 size={12}/>:<Flame size={12}/>}{p.name}<b>{p.count}</b></span>
-            </>}
-          </button>
-        })}
+        {(()=>{
+          const used=new Set()
+          return nodes.map((p,i)=>{
+            if(!p)return null
+            const [x,y,scale=1]=coords[i]||[375,480,1]
+            const isFire=!!p.id
+            const theme=isFire?null:resolveIslandTheme(p,used)
+            if(theme)used.add(theme.key)
+            return <button key={`${area}-${p.name}`}
+              className={`map-node ${isFire?'fire':'isle'} ${matches(p)?'':'faded'}`}
+              aria-label={isFire?p.name+' '+p.count:p.name+' · '+p.score+'%'}
+              style={{
+                insetInlineStart:x/750*100+'%',
+                top:y/960*100+'%',
+                '--s':scale,
+                animationDelay:`${i*45}ms`
+              }}
+              onClick={()=>open(p.id||'neighbor',p)}>
+              {!isFire?<>
+                <DioramaIsland theme={theme} mood={colors[p.mood]} weather={weather} className="node-art"/>
+                <span className="map-tag"><i className="gem" style={{color:colors[p.mood]}}/>{p.name}<b>{p.score}%</b></span>
+                <span className="hobbies">{p.interests.slice(0,2).map((idx,j)=>{const Icon=interestIcons[idx];return <Icon key={idx} size={12} color={j?'#ffe09e':'#b6fff2'}/>})}</span>
+              </>:<>
+                <DioramaCampfire tea={p.id==='tea'} weather={weather} className="node-art"/>
+                <span className={'map-tag '+p.id}>{p.id==='tea'?<Flower2 size={12}/>:<Flame size={12}/>}{p.name}<b>{p.count}</b></span>
+              </>}
+            </button>
+          })
+        })()}
       </div>
       {empty&&<button className="no-hits" onClick={()=>open('filters')}>这片海域暂无匹配 · 调整筛选</button>}
       {refreshing&&<div className="wave" aria-hidden="true"><span>正在驶入新海域…</span></div>}
