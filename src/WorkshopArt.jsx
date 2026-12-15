@@ -66,7 +66,8 @@ export function WorkshopIslandStage({me,decor,diy,lit,day}){
   </div>
 }
 
-// Synced 2.5D headwear & outfit collar visual overlay for bust portrait in 旅人衣橱 / 精细捏脸
+// Synced outfit, headwear & trinket status pill for bust portrait in 旅人衣橱 / 精细捏脸
+// (HayyoPortrait natively renders look.hat, so no duplicate hat SVG is needed)
 export function PortraitWearOverlay({look}){
   const {outfit=0,hat=3,item=0}=look||{}
   const outfitNames=['亚麻度假衬衫','宽松长袍','山系夹克','落日刺绣衫']
@@ -74,31 +75,10 @@ export function PortraitWearOverlay({look}){
   const itemNames=['吉他','咖啡壶','小狐狸','游戏手柄']
   const collarTints=['#e8d2ad','#2fa69e','#d97c38','#d95b4e']
 
-  return <>
-    {/* Subtle synced headwear visual cue on top of portrait */}
-    {hat===0&&<svg className="wk-wear-hat wk-hat-straw" viewBox="0 0 180 76" aria-hidden="true">
-      <defs><linearGradient id="whS" x2="0" y2="1"><stop stopColor="#ffeab0"/><stop offset=".6" stopColor="#e2b05c"/><stop offset="1" stopColor="#a8742e"/></linearGradient></defs>
-      <ellipse cx="90" cy="54" rx="84" ry="18" fill="#9c6a2a" opacity=".88"/>
-      <ellipse cx="90" cy="50" rx="84" ry="17" fill="url(#whS)"/>
-      <path d="M44 46Q48 10 90 10Q132 10 136 46Q90 56 44 46Z" fill="url(#whS)"/>
-      <path d="M44 41Q90 50 136 41V48Q90 57 44 48Z" fill="#1e8a88"/>
-    </svg>}
-    {hat===1&&<svg className="wk-wear-hat wk-hat-cap" viewBox="0 0 180 74" aria-hidden="true">
-      <defs><linearGradient id="whC" x2="1" y2="1"><stop stopColor="#6be6db"/><stop offset=".55" stopColor="#268d96"/><stop offset="1" stopColor="#124a63"/></linearGradient></defs>
-      <path d="M42 46Q46 10 90 10Q134 10 138 46Z" fill="url(#whC)"/>
-      <path d="M36 46Q90 34 148 48Q126 59 90 54Q54 54 36 46Z" fill="#165a73"/>
-      <circle cx="90" cy="27" r="4.5" fill="#ffe399"/>
-    </svg>}
-    {hat===2&&<svg className="wk-wear-hat wk-hat-hijab" viewBox="0 0 180 120" aria-hidden="true">
-      <defs><linearGradient id="whH" x2="0" y2="1"><stop stopColor="#72e0ce" stopOpacity=".88"/><stop offset="1" stopColor="#15636b" stopOpacity=".92"/></linearGradient></defs>
-      <path d="M34 52Q38 4 90 4Q142 4 146 52Q148 92 128 112Q114 96 122 54Q118 22 90 22Q62 22 58 54Q66 96 52 112Q32 92 34 52Z" fill="url(#whH)"/>
-    </svg>}
-    {/* Synced outfit & trinket indicator pill */}
-    <div className="wk-wear-pill">
-      <i style={{background:collarTints[outfit]}}/>
-      <span>{outfitNames[outfit]}{hat<3?` · ${hatNames[hat]}`:''} · {itemNames[item]}</span>
-    </div>
-  </>
+  return <div className="wk-wear-pill">
+    <i style={{background:collarTints[outfit]}}/>
+    <span>{outfitNames[outfit]}{hat<3?` · ${hatNames[hat]}`:''} · {itemNames[item]}</span>
+  </div>
 }
 
 // Upgraded 2.5D semi-realistic studio item art for 海岛装饰 & 岛上宠物
