@@ -1,17 +1,17 @@
 import React,{useEffect,useRef,useState} from 'react'
-import {Ellipsis,Heart,Lock,Check,ChevronLeft,ChevronRight,Disc3,Flame,Flower2,MessageCircle,Plus,Sailboat,Send,Sparkles,UsersRound} from 'lucide-react'
+import {Ellipsis,Heart,Lock,Check,ChevronLeft,ChevronRight,Disc3,Flame,Flower2,MessageCircle,Plus,Send,Sparkles,UsersRound} from 'lucide-react'
 import {Portrait} from './Inbox'
 import {MediaGrid} from './Coast'
 import {Follow,usePosts,ActivityBell,CameraButton} from './PostContext'
-import {Bonfire} from './Island'
+import {PaperBoat3DIcon} from './Icons'
+import {ISLAND_ART} from './dioramaAssets'
 import {Charm} from './Journey'
 import {Glint} from './Sea'
 import {DiarySky} from './SquareArt'
 import {VoiceBody,Journal,RecordCover,scopeIcons,usePlayer} from './SquareMedia'
-import {formats,commentDate,waitLeft,tribes,records,audiences,elapsed,reward} from './squareData'
+import {commentDate,waitLeft,tribes,records,audiences,elapsed,reward} from './squareData'
 import './square.css'
 
-const filters={all:'全部',following:'关注',...formats}
 export function PostActions({post,open,reaction={},patch,visit}){
   const {push}=usePosts()
   const count=post.shells+Number(!!reaction.liked)
@@ -22,7 +22,7 @@ export function PostActions({post,open,reaction={},patch,visit}){
       <Heart size={19} fill={reaction.liked?'currentColor':'none'}/>{count||'点赞'}
     </button>
     <button aria-label={'留一句纸条 · '+notes+' 条评论'} onClick={()=>open('notes',post)}><MessageCircle size={19}/>{notes||'评论'}</button>
-    {visit&&<button onClick={visit} aria-label={post.own?'去我的岛上':'顺风去'+post.author.name+'岛上看看'}><Sailboat size={18}/></button>}
+    {visit&&<button className="sq-boat-btn" onClick={visit} aria-label={post.own?'去我的岛上':'顺风去'+post.author.name+'岛上看看'}><PaperBoat3DIcon size={24}/></button>}
   </footer>
 }
 
@@ -66,7 +66,7 @@ export function Caption({children,lines=4,read}){
 function Share({post,player,matched,toggle}){
   return <>
     {post.text&&<Caption>{post.text}</Caption>}
-    <div className={'sq-share cover-'+post.variant}>
+    <div className={'sq-share sq-3d-card kind-'+post.type+' cover-'+post.variant}>
       <RecordCover post={post} player={player}/>
       <div className="sq-share-info">
         <h3>{post.title}</h3>
@@ -81,11 +81,13 @@ function Share({post,player,matched,toggle}){
 }
 
 function RoomPreview({post,open,live}){
-  const women=post.theme==='women'
+  const art=post.theme==='women'?ISLAND_ART.tea:post.theme==='chat'?ISLAND_ART.radio:ISLAND_ART.ludo
   return <>
     {!live&&post.text&&<Caption>{post.text}</Caption>}
-    <div className={'sq-room room-'+post.theme}>
-      <Bonfire className="sq-fire" tea={women}/>
+    <div className={'sq-room sq-3d-card room-'+post.theme}>
+      <div className="sq-room-3d" aria-hidden="true">
+        <img src={art} alt="" draggable={false}/>
+      </div>
       <div className="flex-1 min-w-0 relative">
         <h3>{post.title}</h3>
         <p><span className="live-bars"><i/><i/><i/></span>{post.joined}/4 席 · 还缺 {4-post.joined} 人</p>
@@ -139,8 +141,6 @@ function TribeList({joined,toggle,enter,me}) {
 export function Square({initial=0,feed,me,open,joined,setJoined,reactions,patch,notify,panel}){
   const [view,setView]=useState(initial>1?0:initial)
   const [tribe,setTribe]=useState(null)
-  const [kind,filter]=useState('all')
-  const {following,threads}=usePosts()
   const player=usePlayer(notify,panel)
   function change(view,tribe=null){
     player.stop()
@@ -158,20 +158,14 @@ export function Square({initial=0,feed,me,open,joined,setJoined,reactions,patch,
     setJoined(already?joined.filter(v=>v!==i):[...joined,i])
     notify((already?'已退出':'已加入')+tribes[i].name)
   }
-  const items=view===1?feed.filter(p=>p.tribe===tribe):feed.filter(p=>kind==='all'||(kind==='following'?
-    !p.own&&(following.includes(p.author.name)||threads.some(t=>t.accepted&&t.name===p.author.name)):p.type===kind))
+  const items=view===1?feed.filter(p=>p.tribe===tribe):feed
   return <section className="square timeline arrive relative" aria-label="广场">
     <div className="timeline-head">
-      <button aria-label="海风瞬间" aria-pressed={view===0} onClick={()=>{change(0);filter('all');document.querySelector('.format-row')?.scrollTo(0,0)}}>广场</button>
+      <button aria-label="海风瞬间" aria-pressed={view===0} onClick={()=>change(0)}>广场</button>
       <button aria-label="环礁兴趣圈" aria-pressed={view===1} onClick={()=>change(1)}>兴趣圈</button>
       <ActivityBell/><CameraButton/>
     </div>
-    {view===0&&<nav className="format-row" aria-label="动态类型">
-      {Object.entries(filters).map(([id,label])=><button key={id} aria-pressed={kind===id} onClick={e=>{
-        player.stop();filter(id);e.currentTarget.scrollIntoView({inline:'nearest',block:'nearest'})
-      }}>{label}</button>)}
-    </nav>}
-    <div className="sq-scroll" key={view+'-'+tribe+kind}>
+    <div className="sq-scroll" key={view+'-'+tribe}>
       {view===1&&tribe===null?<TribeList {...{joined,me,toggle}} enter={i=>{if(!blocked(i))change(1,i)}}/>:<>
         {tribe!==null&&<div className="tribe-nav">
           <button onClick={()=>change(1)}><ChevronLeft size={18} className="rtl:rotate-180"/>{tribes[tribe].name}</button>

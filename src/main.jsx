@@ -33,12 +33,13 @@ function useLocal(key,initial) {
   return [value,set]
 }
 
-function Sheet({close,children}){
+function Sheet({close,minimal=false,children}){
   const element=useRef(),start=useRef(0)
   useEffect(()=>{
     const last=document.activeElement
     const dialog=element.current
-    dialog.querySelector('.sheet-close').focus({preventScroll:true})
+    const target=dialog.querySelector('.sheet-close')||dialog.querySelector('button')
+    target?.focus({preventScroll:true})
     function handle({key}){
       if(key==='Escape')close()
     }
@@ -49,10 +50,10 @@ function Sheet({close,children}){
     }
   },[])
   return <div className="sheet-fog" onClick={e=>{if(e.target===e.currentTarget)close()}}>
-    <section ref={element} className="sheet" role="dialog" aria-modal="true" aria-label="海岛互动">
-      <div className="handle-touch" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);start.current=e.clientY}}
-        onPointerUp={e=>{if(e.clientY-start.current>42)close()}}><div className="sheet-handle"/></div>
-      <button className="circle-btn sheet-close" aria-label="关闭" onClick={close}><X size={17}/></button>
+    <section ref={element} className={'sheet'+(minimal?' sheet-minimal':'')} role="dialog" aria-modal="true" aria-label="海岛互动">
+      {!minimal&&<div className="handle-touch" onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);start.current=e.clientY}}
+        onPointerUp={e=>{if(e.clientY-start.current>42)close()}}><div className="sheet-handle"/></div>}
+      {!minimal&&<button className="circle-btn sheet-close" aria-label="关闭" onClick={close}><X size={17}/></button>}
       {children}
     </section>
   </div>
@@ -293,7 +294,7 @@ function App(){
       </>}
     </main>
     <PostPages panel={panel}/>
-    {fullPanels[panel]?fullPanels[panel]():panel&&<Sheet key={panel} close={close}>
+    {fullPanels[panel]?fullPanels[panel]():panel&&<Sheet key={panel} close={close} minimal={['postMenu','deletePost','report'].includes(panel)}>
       {manager.includes(panel)?<ManagePost post={selection} {...{panel,close}}/>:extras[panel]?extras[panel]():<Social room={selection} onConversation={harbor.addBottle}
         onSalvage={id=>{const prev=Array.isArray(current.salvaged)?current.salvaged:[];if(page===6&&!prev.includes(id))setMe({salvaged:[...prev,id]})}}
         {...{panel,open,close,person,me,boats,sendBoat,notify,blocked}}/>}

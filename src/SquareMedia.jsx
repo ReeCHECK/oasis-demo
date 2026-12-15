@@ -6,6 +6,7 @@ import {playRecord} from './music'
 import {Sleeve,DiarySky} from './SquareArt'
 import {Charm} from './Journey'
 import {records,goods,audiences,audienceLine,audienceFor} from './squareData'
+import {REAL_PHOTOS} from './realMediaAssets'
 
 export const scopeIcons={private:Lock,sea:Globe2,current:Sparkles,friends:TreePalm}
 export const stickers=[
@@ -114,19 +115,65 @@ export function VoiceBody({post,player,children}){
   </div>
 }
 
+const ALBUM_COVERS=[REAL_PHOTOS.album_sunset,REAL_PHOTOS.album_night,REAL_PHOTOS.album_breeze]
+
+function Goods3DArt({variant=0}){
+  const gid='g3d-'+variant
+  return <div className="goods-3d-pedestal" aria-hidden="true">
+    <svg viewBox="0 0 92 92" className="goods-3d-svg">
+      <defs>
+        <radialGradient id={gid+'s'} cx=".5" cy=".5" r=".5"><stop stopColor="#6ef0dc" stopOpacity=".45"/><stop offset="1" stopColor="#0c263b" stopOpacity="0"/></radialGradient>
+        <linearGradient id={gid+'brass'} x1=".12" y1=".05" x2=".88" y2=".95"><stop stopColor="#fff7d2"/><stop offset=".32" stopColor="#ffd278"/><stop offset=".7" stopColor="#d98a38"/><stop offset="1" stopColor="#7a3e16"/></linearGradient>
+        <linearGradient id={gid+'wood'} x1=".1" y1="0" x2=".9" y2="1"><stop stopColor="#ffe4a8"/><stop offset=".45" stopColor="#d9843b"/><stop offset="1" stopColor="#78371c"/></linearGradient>
+        <linearGradient id={gid+'glass'} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e8ffff"/><stop offset=".5" stopColor="#5fe3d8"/><stop offset="1" stopColor="#1b6f8a"/></linearGradient>
+      </defs>
+      <ellipse cx="46" cy="78" rx="34" ry="9" fill={`url(#${gid}s)`}/>
+      <ellipse cx="46" cy="78" rx="22" ry="4.5" fill="#031322" opacity=".55"/>
+      {variant===0&&<g>
+        {/* 3D Brass Arabian Dallah Coffee Pot */}
+        <path d="M29 45C13 38 14 27 25 32Q29 34 32 39" fill="none" stroke={`url(#${gid}brass)`} strokeWidth="5.2" strokeLinecap="round"/>
+        <path d="M58 40Q74 36 74 52Q74 66 56 66" fill="none" stroke={`url(#${gid}brass)`} strokeWidth="4.6" strokeLinecap="round"/>
+        <path d="M36 32Q46 37 56 32Q61 48 63 60Q65 73 46 74Q27 73 29 60Q31 48 36 32Z" fill={`url(#${gid}brass)`}/>
+        <path d="M35 32Q46 21 57 32Z" fill={`url(#${gid}brass)`}/>
+        <circle cx="46" cy="19" r="4.2" fill="#fff4bd"/>
+        <path d="M36 52Q34 62 39 68" stroke="#fffbe0" strokeOpacity=".78" strokeWidth="2.4" strokeLinecap="round" fill="none"/>
+        <rect x="33" y="72" width="26" height="5" rx="2.5" fill="#8f4c1f"/>
+      </g>}
+      {variant===1&&<g transform="rotate(-18 46 46)">
+        {/* 3D Acoustic Wood Guitar */}
+        <rect x="42" y="10" width="8" height="34" rx="2" fill="#5e3322"/>
+        <rect x="39" y="8" width="14" height="8" rx="2.5" fill="#82482c"/>
+        <path d="M35 44Q23 49 27 60Q20 71 33 78Q46 83 59 78Q72 71 65 60Q69 49 57 44Q46 40 35 44Z" fill={`url(#${gid}wood)`}/>
+        <circle cx="46" cy="54" r="6.5" fill="#3a1f18" stroke="#ffe5a3" strokeWidth="1.6"/>
+        <rect x="38" y="66" width="16" height="4" rx="2" fill="#4f281c"/>
+        <path d="M44 16V66M48 16V66" stroke="#fff4d6" strokeOpacity=".75" strokeWidth=".9"/>
+      </g>}
+      {variant>=2&&<g>
+        {/* 3D Glass Shell Wind Chime / Lantern */}
+        <path d="M24 26Q46 16 68 26" stroke="#ffe5a3" strokeWidth="3.5" strokeLinecap="round" fill="none"/>
+        {[32,46,60].map((x,i)=><g key={x}>
+          <path d={`M${x} 24V${46+i*5}`} stroke="#b8f5ec" strokeWidth="1.4"/>
+          <ellipse cx={x} cy={52+i*5} rx="6.5" ry="9" fill={`url(#${gid}glass)`} stroke="#e0fffb" strokeWidth="1.2"/>
+        </g>)}
+      </g>}
+    </svg>
+  </div>
+}
+
 export function RecordCover({post,player}){
   const running=player.playing===post.id
-  if(post.type==='goods')return <span className="goods-icon"><Charm number={goods[post.variant].art}/></span>
-  return <button aria-label={(running?'停止试听':'试听')+records[post.variant].title} className={'sq-record '+(running?'turning':'')}
+  if(post.type==='goods')return <Goods3DArt variant={post.variant}/>
+  const cover=ALBUM_COVERS[post.variant%ALBUM_COVERS.length]
+  return <button aria-label={(running?'停止试听':'试听')+records[post.variant].title} className={'sq-record sq-record-3d '+(running?'turning':'')}
     onClick={()=>player.toggle(post.id,end=>playRecord(post.variant,end))}>
     <svg className="sq-vinyl" viewBox="0 0 90 90" aria-hidden="true">
-      <circle cx="45" cy="45" r="44" fill="#060d1b" stroke="#594452"/>
-      {Array.from({length:9},(_,i)=><circle key={i} cx="45" cy="45" r={18+i*3} fill="none" stroke="#354052" strokeWidth=".8"/>)}
-      <path d="M45 45L71 11A43 43 0 0 1 87 39ZM45 45L20 79A43 43 0 0 1 4 51Z" fill="#bad2ed" opacity=".22"/>
-      <circle cx="45" cy="45" r="16" fill="#af6c44"/><circle cx="45" cy="45" r="10" fill="#f3ce86"/><circle cx="45" cy="45" r="3" fill="#12223a"/>
+      <circle cx="45" cy="45" r="44" fill="#081322" stroke="#6ee8dc55" strokeWidth="1.4"/>
+      {Array.from({length:9},(_,i)=><circle key={i} cx="45" cy="45" r={18+i*3} fill="none" stroke="#36536b" strokeWidth=".8"/>)}
+      <path d="M45 45L71 11A43 43 0 0 1 87 39ZM45 45L20 79A43 43 0 0 1 4 51Z" fill="#b8f5ff" opacity=".24"/>
+      <circle cx="45" cy="45" r="15" fill="#e69249"/><circle cx="45" cy="45" r="9" fill="#ffe6a3"/><circle cx="45" cy="45" r="3" fill="#0d2238"/>
     </svg>
-    <Sleeve variant={post.variant} className="sq-sleeve"/>
-    <span>{running?<Square size={13} fill="currentColor"/>:<Play size={15} fill="currentColor"/>}</span>
+    <img src={cover} alt="" className="sq-sleeve real-album-cover" draggable={false}/>
+    <span className="sq-play-orb">{running?<Square size={12} fill="currentColor"/>:<Play size={14} fill="currentColor"/>}</span>
   </button>
 }
 
