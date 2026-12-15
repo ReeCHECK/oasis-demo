@@ -1,9 +1,10 @@
 import {quickChange,Stage,FaceKit} from './Hayyo'
 import React, {useEffect, useRef, useState} from 'react'
-import {ScanFace, Check, CircleOff, RotateCcw, Shirt, TreePalm, X} from 'lucide-react'
+import {ScanFace, Check, CircleOff, RotateCcw, Shirt, TreePalm, X, Lock, Sparkles, Trophy} from 'lucide-react'
 import {Avatar, skinColors} from './Island'
 import {Panorama} from './Panorama'
 import {Charm} from './Journey'
+import {ISLAND_PRESETS, DIY_MODULES, ISLAND_TASKS, DEFAULT_DIY} from './islandWorkshopData'
 import './workshop.css'
 
 const islandPieces = [
@@ -192,8 +193,118 @@ function Tile({name, active, choose, children}) {
   </button>
 }
 
-function Scenery({decor, change}) {
+function Scenery({decor, change, diy, changeDiy, notify}) {
+  const [filter,setFilter]=useState('all')
+  const [showTasks,setShowTasks]=useState(false)
+  const claimed=Array.isArray(diy.claimed)?diy.claimed:[]
+  const level=1+Math.min(3,claimed.length)
+  const xp=claimed.length*65
+  const filteredPresets=ISLAND_PRESETS.filter(p=>filter==='all'||p.style===filter)
+
+  function isUnlocked(taskId){
+    return !taskId||claimed.includes(taskId)
+  }
+
+  function applyPreset(p){
+    if(p.unlock&&!isUnlocked(p.unlock.taskId)){
+      setShowTasks(true)
+      notify(`完成任务「${p.unlock.label}」即可免费领取「${p.name}」`)
+      return
+    }
+    changeDiy({...diy,preset:p.id,...p.parts})
+    change(p.decor)
+    notify(`已套用预设「${p.name}」，可继续拆分 DIY 内部元素`)
+  }
+
+  function pickPart(slot,item){
+    if(item.unlock&&!isUnlocked(item.unlock)){
+      setShowTasks(true)
+      notify(`完成升级任务即可解锁「${item.name}」`)
+      return
+    }
+    changeDiy({...diy,preset:'custom',[slot]:item.id})
+    if(slot==='house')change({glass:item.id==='glass'||item.id==='dome'})
+    if(slot==='landscape')change({coral:item.id==='coral'})
+  }
+
+  function claimTask(task){
+    if(claimed.includes(task.id))return
+    const next=[...claimed,task.id]
+    changeDiy({...diy,claimed:next})
+    notify(`任务完成！${task.reward}`)
+  }
+
   return <div className="wk-scenery">
+    {/* Island Owner Level & Task Rewards Strip */}
+    <div className="wk-level-card">
+      <div className="wk-level-top">
+        <div className="wk-level-badge"><Trophy size={14}/><span>岛主 Lv.{level}</span><small>{xp} EXP · 已解锁 {6+claimed.length}/10 套</small></div>
+        <button type="button" className="wk-task-toggle" onClick={()=>setShowTasks(v=>!v)}>
+          <Sparkles size={13}/>{showTasks?'收起任务':'升级领装扮'}
+        </button>
+      </div>
+      <div className="wk-xp-bar"><i style={{width:`${Math.min(100,25+claimed.length*25)}%`}}/></div>
+      {showTasks&&<div className="wk-tasks">
+        {ISLAND_TASKS.map(t=>{
+          const done=claimed.includes(t.id)
+          return <div key={t.id} className={'wk-task-row'+(done?' done':'')}>
+            <div className="min-w-0 flex-1">
+              <b>{t.title}</b>
+              <small>{t.reward}</small>
+            </div>
+            <button type="button" disabled={done} onClick={()=>claimTask(t)}>
+              {done?'已领取':'领取装扮'}
+            </button>
+          </div>
+        })}
+      </div>}
+    </div>
+
+    {/* 10 Complete Island Presets (7 Female + 3 Male) */}
+    <section>
+      <h3>10 套海岛预设<small>7 套偏女性向 · 3 套偏男性向</small></h3>
+      <div className="wk-preset-tabs" role="group" aria-label="海岛预设风格筛选">
+        {[['all','全部 (10)'],['female','偏女性向 (7)'],['male','偏男性向 (3)']].map(([k,label])=>
+          <button key={k} type="button" aria-pressed={filter===k} onClick={()=>setFilter(k)}>{label}</button>
+        )}
+      </div>
+      <div className="wk-presets">
+        {filteredPresets.map(p=>{
+          const locked=!!(p.unlock&&!isUnlocked(p.unlock.taskId))
+          const active=diy.preset===p.id
+          return <button key={p.id} type="button" className={`wk-preset${active?' is-active':''}${locked?' is-locked':''}`}
+            aria-pressed={active} onClick={()=>applyPreset(p)}>
+            <div className="wk-preset-img">
+              <img src={p.art} alt="" draggable={false}/>
+              <span className={'wk-style-pill '+p.style}>{p.style==='female'?'女性向':'男性向'}</span>
+              {locked&&<span className="wk-lock-tag"><Lock size={11}/>{p.unlock.label}</span>}
+              {active&&!locked&&<i className="wk-preset-ok"><Check size={12} strokeWidth={3}/></i>}
+            </div>
+            <b>{p.name}</b>
+            <small>{p.desc}</small>
+          </button>
+        })}
+      </div>
+    </section>
+
+    {/* Modular DIY Parts split from the 10 presets */}
+    {DIY_MODULES.map(group=><section key={group.slot}>
+      <h3>{group.title}<small>{group.sub}</small></h3>
+      <div className="wk-diy-row">
+        {group.items.map(item=>{
+          const locked=!!(item.unlock&&!isUnlocked(item.unlock))
+          const active=diy[group.slot]===item.id
+          return <button key={item.id} type="button" className={`wk-diy-chip${locked?' is-locked':''}`}
+            aria-pressed={active} onClick={()=>pickPart(group.slot,item)}>
+            <span className="wk-swatch" style={{background:item.color}}/>
+            <span>{item.name}</span>
+            {locked&&<Lock size={11} className="opacity-75"/>}
+          </button>
+        })}
+      </div>
+    </section>)}
+
+    {/* Classic Quick Decor & Pets (kept intact for instant toggle & compatibility) */}
     {[islandPieces, pets].map((choices,i) => <section key={i}>
       <h3>{i ? '岛上宠物' : '海岛装饰'}<small>{i ? '免费试养' : '免费试用 · 可多选'}</small></h3>
       <div className="wk-grid">
@@ -239,17 +350,21 @@ function Closet({look, change}) {
 export function Workshop({startFace=false, me, lit, day, close, save, notify}) {
   const [look,setLook] = useState(me.look)
   const [decor,setDecor] = useState(()=>({...emptyIsland, ...me.decor}))
+  const [diy,setDiy] = useState(()=>({...DEFAULT_DIY, ...(me.islandDiy||{})}))
   const [full,zoom]=useState(false)
   const [mode,setMode]=useState(startFace?'face':'island')
   const [closeup,setZoom]=useState(false)
   const closet=mode==='closet', face=mode==='face'
   const panel = useRef(null)
   const initial = {...emptyIsland, ...me.decor}
+  const initialDiy = {...DEFAULT_DIY, ...(me.islandDiy||{})}
+  const diyModified = JSON.stringify(diy) !== JSON.stringify(initialDiy)
   const modified = Object.keys(look).some(key=>look[key]!==me.look[key]) ||
-    Object.keys(decor).some(key=>decor[key]!==initial[key])
+    Object.keys(decor).some(key=>decor[key]!==initial[key]) || diyModified
   function reset() {
     setLook(me.look)
     setDecor(initial)
+    setDiy(initialDiy)
     notify('已恢复打开工坊时的装扮')
   }
   useEffect(()=>{
@@ -265,7 +380,7 @@ export function Workshop({startFace=false, me, lit, day, close, save, notify}) {
 
   return <section ref={panel} tabIndex={-1} aria-label="海岛工坊与衣橱" aria-modal="true" role="dialog" className="wk-shop">
     <div className={'wk-scene'+(closet?' wk-zoom':'')}>
-      {face?<Stage look={look} change={setLook} zoom={closeup} setZoom={setZoom}/>:<Panorama me={{...me,look,decor}} lit={lit} day={day}/>}
+      {face?<Stage look={look} change={setLook} zoom={closeup} setZoom={setZoom}/>:<Panorama me={{...me,look,decor,islandDiy:diy}} lit={lit} day={day}/>}
       {closet && <div className={'wk-figure '+(full?'':'wk-bust')}><Avatar large full={full} look={look}/><button onClick={()=>zoom(!full)}>{full?'看五官':'看全身'}</button></div>}
     </div>
     <header>
@@ -281,9 +396,9 @@ export function Workshop({startFace=false, me, lit, day, close, save, notify}) {
       </div>
       <div className="wk-scroll" key={mode}>
         {face?<FaceKit look={look} change={setLook} setZoom={setZoom}/>:closet ? <Closet look={look} change={delta=>{zoom(delta.outfit!=null||delta.item!=null);setLook(old=>quickChange(old,delta))}}/> :
-          <Scenery decor={decor} change={delta=>setDecor(old=>({...old,...delta}))}/>}
+          <Scenery decor={decor} change={delta=>setDecor(old=>({...old,...delta}))} diy={diy} changeDiy={setDiy} notify={notify}/>}
       </div>
-      <footer><button className="primary" onClick={()=>save({look,decor})}>保存装扮<Check size={18} strokeWidth={2.3}/></button></footer>
+      <footer><button className="primary" onClick={()=>save(diyModified?{look,decor,islandDiy:diy}:{look,decor})}>保存装扮<Check size={18} strokeWidth={2.3}/></button></footer>
     </div>
   </section>
 }

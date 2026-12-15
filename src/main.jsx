@@ -125,10 +125,10 @@ function App(){
     notify('已发布到海风瞬间 · 星砂 +'+post.reward)
   }
   const seaIndices=[
-    [0,1,2,3,5,6,7,8],
-    [4,9,10,11,12,13,14,15],
-    [16,17,18,19,20,21,22,23],
-    [24,25,26,0,4,5,7,14]
+    [0,1,2,3,5,6,7,8,9],
+    [4,10,11,12,13,14,15,16,17],
+    [18,19,20,21,22,23,24,25,26],
+    [0,4,6,8,12,14,18,21,24]
   ]
   const neighbors=seaIndices[area%seaIndices.length].map(i=>all[i]).filter(Boolean).map(p=>blocked.includes(p.name)?null:p)
   const update=delta=>setDraft(old=>({...old,...delta}))
@@ -234,7 +234,7 @@ function App(){
       {page===6&&<>
         {tab===0&&!map&&!guide?<Home {...{me,all,contacts,feed,open,filter,lit,toggle,patch,reactions,panel}} showMap={()=>setMap(true)}
           goSquare={i=>{setChannel(i);tabTo(1)}}/>:
-          tab===0?<OceanMap backHome={()=>setMap(false)} {...{me,neighbors,lit,toggle,area,open,boats,filter,guide}} changeArea={()=>{const next=(area+1)%4;setArea(next);notify('已驶入'+['琉璃湾','珊瑚湾','月光湾','星潮湾'][next]+' · 已刷新 10 座海岛')}}
+          tab===0?<OceanMap backHome={()=>setMap(false)} {...{me,neighbors,lit,toggle,area,open,boats,filter,guide}} changeArea={()=>{const next=(area+1)%4;setArea(next);notify('已驶入'+['琉璃湾','珊瑚湾','月光湾','星潮湾'][next]+' · 已刷新 12 座海岛')}}
             finish={()=>{showGuide(false);light(true);notify('欢迎靠岸，你的海岛已开放')}}/>:
           tab===1?<Square initial={channel} key={posts[0]?.id||'feed'} {...{feed,live,me,open,joined,setJoined,reactions,patch,notify,panel,sand}}/>:
           tab===3?<Inbox {...{harbor,open,openThread}}/>:

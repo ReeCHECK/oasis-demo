@@ -157,7 +157,7 @@ def check_social(browser):
     expect(p.locator('.me-hero .oa-crane')).to_have_count(1)
     tap('海岛',True)
     tap('群岛地图')
-    expect(p.locator('.map-node')).to_have_count(9)
+    expect(p.locator('.map-node')).to_have_count(11)
     p.reload(wait_until='networkidle')
     profile=read('profile')
     assert profile['decor']=={'crane':True,'glass':True,'coral':True,'pet':'gull'}

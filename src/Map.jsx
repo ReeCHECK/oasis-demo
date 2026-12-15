@@ -1,9 +1,9 @@
 import React,{useState,useRef,useEffect,memo} from 'react'
-import {Orbit,Sparkles,Dices,Music2,Flower2,BookOpen,Camera,Cat,Coffee,Mountain,Stars,Sailboat,Filter,LocateFixed,ChevronRight,Flame,ArrowRight,Check} from 'lucide-react'
-import {DioramaIsland,DioramaCampfire,resolveIslandTheme} from './DioramaIsland'
+import {Orbit,Sparkles,Dices,Music2,Flower2,BookOpen,Camera,Cat,Coffee,Mountain,Stars,Sailboat,Filter,LocateFixed,ChevronRight,Flame,ArrowRight,Check,Radio} from 'lucide-react'
+import {DioramaIsland,DioramaPartyIsland,resolveIslandTheme} from './DioramaIsland'
 import {WEATHER_BG} from './dioramaAssets'
 import {MiniLighthouseIcon,Compass3DIcon,WeatherBadgeIcon} from './Icons'
-import {Glint,Lantern,scatter} from './Sea'
+import {Lantern,scatter} from './Sea'
 import {Dots} from './Entry'
 import {colors,freshFilter,moods} from './data'
 import './map.css'
@@ -20,29 +20,93 @@ const weatherMeta={
   night:{label:'夜间',hint:'星月灯海'}
 }
 
-// 10 island coordinates in a spacious 750x960 free-roaming archipelago plane.
-// Indices 0..3 & 8..9 (2 campfires) sit inside the initial centered viewport (x:185..565, y:210..760);
-// indices 4..7 populate the outer waters so users can freely drag/scroll in all directions to discover all 10 islands.
+// 12 islands arranged in 3 staggered perspective rows across a 1040x600 horizontal roaming ocean (~2.65 screens wide):
+//   Row 1 (far, smallest scale 0.72, y ~22%)
+//   Row 2 (mid, medium scale 0.90, y ~49%, brick-staggered relative to Row 1 & Row 3)
+//   Row 3 (near, largest scale 1.12, y ~77%)
+// Indices 0..8 = 9 user islands; 9..11 = 3 distinct party islands (Ludo, Tea, Music Radio).
+// Center viewport covers x: 325..715; key islands sit cleanly spaced inside center view while outer islands invite 2-3 screens of horizontal swiping.
 const locations=[
   // Sea 0: 琉璃湾
-  [[282,310,0.96],[470,330,0.96],[278,622,1.06],[474,634,1.06],[110,222,0.88],[640,236,0.88],[114,510,0.98],[642,518,0.98],[464,480,0.98],[286,470,0.98]],
+  [
+    [418,128,0.73],[640,136,0.73],   // 0 Layla, 1 Noah (Row 1 far)
+    [408,452,1.12],[632,462,1.12],   // 2 Luna, 3 Kai (Row 3 near)
+    [156,134,0.72],[892,130,0.72],   // 4 Rio, 5 Nora (Row 1 outer)
+    [878,292,0.90],                  // 6 Yuki (Row 2 far-right)
+    [138,458,1.10],[902,454,1.10],   // 7 Mira, 8 Zayd (Row 3 outer)
+    [654,296,0.90],[392,288,0.90],[146,294,0.90] // 9 Ludo, 10 Tea, 11 Radio Party (Row 2 mid)
+  ],
   // Sea 1: 珊瑚湾
-  [[466,308,0.96],[284,334,0.96],[472,624,1.06],[278,630,1.06],[636,226,0.88],[112,244,0.88],[634,512,0.98],[116,522,0.98],[288,480,0.98],[468,468,0.98]],
+  [
+    [636,128,0.73],[416,136,0.73],
+    [630,456,1.12],[406,462,1.12],
+    [890,132,0.72],[158,130,0.72],
+    [146,292,0.90],
+    [900,458,1.10],[140,454,1.10],
+    [394,296,0.90],[652,288,0.90],[882,294,0.90]
+  ],
   // Sea 2: 月光湾
-  [[292,306,0.96],[476,336,0.96],[466,628,1.06],[274,618,1.06],[116,232,0.88],[636,224,0.88],[112,518,0.98],[638,506,0.98],[284,468,0.98],[464,484,0.98]],
+  [
+    [422,132,0.73],[644,128,0.73],
+    [412,460,1.12],[636,452,1.12],
+    [152,128,0.72],[896,136,0.72],
+    [884,290,0.90],
+    [142,452,1.10],[898,460,1.10],
+    [650,290,0.90],[390,296,0.90],[144,292,0.90]
+  ],
   // Sea 3: 星潮湾
-  [[460,314,0.96],[282,328,0.96],[280,630,1.06],[476,620,1.06],[634,238,0.88],[114,228,0.88],[636,522,0.98],[112,502,0.98],[466,472,0.98],[286,482,0.98]]
+  [
+    [638,134,0.73],[414,128,0.73],
+    [634,458,1.12],[408,452,1.12],
+    [892,130,0.72],[156,134,0.72],
+    [148,296,0.90],
+    [904,454,1.10],[138,460,1.10],
+    [392,290,0.90],[654,294,0.90],[880,292,0.90]
+  ]
 ]
 
-const campgrounds=[
-  {id:'ludo',streams:[1],name:'深夜 Ludo 4人局',count:'3/4'},
-  {id:'tea',streams:[3],name:'女士星夜茶话会',count:'5人'}
+const partyIslands=[
+  {id:'ludo',streams:[1],name:'深夜 Ludo 4人局',count:'3/4',tag:'桌游聚会'},
+  {id:'tea',streams:[3],name:'女士星夜茶话会',count:'5人',tag:'贝壳茶话'},
+  {id:'radio',streams:[2],name:'海风音乐电台派对',count:'8人',tag:'音乐派对'}
 ]
+
+// Looping ocean surface shimmer motion adapted to Sunny, Rain, and Night
+const OceanShimmerMotion=memo(function OceanShimmerMotion({weather}){
+  const sunny=weather==='sunny', rain=weather==='rain', night=weather==='night'
+  return <div className={'ocean-motion motion-'+weather} aria-hidden="true">
+    <div className="shimmer-caustic caustic-a"/>
+    <div className="shimmer-caustic caustic-b"/>
+    <svg className="shimmer-svg" viewBox="0 0 390 480" preserveAspectRatio="none">
+      <defs>
+        <filter id="sparkSoft"><feGaussianBlur stdDeviation=".75"/></filter>
+      </defs>
+      {/* Looping delicate specular water sparkles across the ocean surface */}
+      <g filter="url(#sparkSoft)">
+      {scatter(48,409,(r,i)=>{
+        const x=12+r()*366, y=14+r()*450
+        const w=sunny?2.5+r()*7.5:night?2.2+r()*6.5:2+r()*5.5
+        const h=sunny?.65+r()*.55:.55+r()*.45
+        const fill=sunny?(i%3?'#ffffff':'#fff7c8'):night?(i%3?'#d8f1ff':i%2?'#7cf5e6':'#ffe496'):(i%2?'#d6eef8':'#9fd0e6')
+        return <ellipse key={i} cx={x} cy={y} rx={w} ry={h} fill={fill}
+          className="water-spark" style={{animationDelay:`-${(r()*4.5).toFixed(2)}s`,animationDuration:`${(2.4+r()*2.6).toFixed(2)}s`}}/>
+      })}
+      </g>
+      {/* Expanding concentric raindrop ripples in Rain mode */}
+      {rain&&scatter(16,913,(r,i)=>{
+        const x=20+r()*350, y=30+r()*430
+        return <ellipse key={'rr'+i} cx={x} cy={y} rx={10+r()*8} ry={3+r()*2.5} fill="none" stroke="#d8f3ff" strokeWidth="1"
+          className="rain-ring" style={{animationDelay:`-${(r()*3.2).toFixed(2)}s`,animationDuration:`${(2.1+r()*1.4).toFixed(2)}s`}}/>
+      })}
+    </svg>
+  </div>
+})
 
 const ArchipelagoSky=memo(function ArchipelagoSky({weather}){
   return <div className={'env-backdrop env-'+weather} aria-hidden="true">
     {WEATHERS.map(w=><img key={w} src={WEATHER_BG[w]} alt="" draggable={false}
       className={'env-photo'+(weather===w?' is-active':'')}/>)}
+    <OceanShimmerMotion weather={weather}/>
     {weather==='rain'&&<div className="env-rain">
       <div className="rain-layer rain-a"/>
       <div className="rain-layer rain-b"/>
@@ -55,50 +119,31 @@ const ArchipelagoSky=memo(function ArchipelagoSky({weather}){
 
 const SeaDecor=memo(function SeaDecor({weather}){
   const sunny=weather==='sunny', night=weather==='night'
-  return <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 750 960" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <radialGradient id="reefGlow"><stop stopColor={night?'#1c6c8a':'#4ce6d8'} stopOpacity={night?'.24':'.32'}/><stop offset="1" stopColor="#1b7d94" stopOpacity="0"/></radialGradient>
-    </defs>
-    {/* Shallow turquoise shoals & coral patches */}
-    <ellipse cx="180" cy="330" rx="140" ry="72" fill="url(#reefGlow)"/>
-    <ellipse cx="560" cy="420" rx="160" ry="82" fill="url(#reefGlow)"/>
-    <ellipse cx="360" cy="650" rx="190" ry="88" fill="url(#reefGlow)"/>
-    <ellipse cx="220" cy="760" rx="135" ry="64" fill="url(#reefGlow)"/>
-
-    {/* Gentle ocean wave crests */}
-    <g fill="none" stroke={sunny?'#d9fbff':night?'#7fd8f5':'#b5d6e6'} opacity={sunny?.28:.18} strokeWidth="1.6" strokeLinecap="round">
-      {[[145,268],[395,252],[558,312],[210,418],[535,442],[372,542],[185,688],[548,704],[375,785],[420,398]].map(([x,y],i)=>
-        <path key={i} d={`M${x} ${y}Q${x+14} ${y-4} ${x+28} ${y}T${x+56} ${y}`}/>
-      )}
-    </g>
-
-    {/* Sparkling sea glints */}
-    {scatter(36,683,(r,i)=><Glint key={i} x={40+r()*670} y={140+r()*760} color={night?(i%3?'#9be8ff':'#ffe28a'):'#ffffff'} r={r()*3.2+1} delay={-r()*4}/>)}
-
-    {/* Little sailing boats & motorboats with foam wakes */}
-    {[[378,288,12],[542,410,-14],[202,556,16],[408,712,-10]].map(([x,y,rot],i)=><g key={i} transform={`translate(${x} ${y}) rotate(${rot})`} className="sea-boat">
-      <path d="M-34 6Q-18 4 -4 2M-30 10Q-16 8 -2 5" stroke="#ffffff" strokeOpacity={night?.36:.65} strokeWidth="1.4" strokeLinecap="round" fill="none"/>
-      <path d="M-12 2L14 1L9 7H-9Z" fill={i%2?'#d95840':'#f7f1e3'}/>
-      <path d="M-8 1L10 1L7 4H-6Z" fill="#fff9eb"/>
-      {i%2===0?<path d="M0 1V-14L9 -2Z" fill="#fff8e8" stroke="#d4c19e" strokeWidth=".6"/>
-        :<rect x="-3" y="-4" width="8" height="5" rx="1.2" fill="#3a6a8c"/>}
+  return <svg className="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1040 600" preserveAspectRatio="none" aria-hidden="true">
+    {/* Little sailing boats & motorboats gliding between islands */}
+    {[[284,210,10],[526,198,-12],[768,214,8],[266,386,14],[524,376,-10],[774,388,12]].map(([x,y,rot],i)=><g key={i} transform={`translate(${x} ${y}) rotate(${rot})`} className="sea-boat">
+      <path d="M-28 5Q-14 3 -3 1.5M-24 8.5Q-12 6.5 -1 4" stroke="#ffffff" strokeOpacity={night?.32:.58} strokeWidth="1.2" strokeLinecap="round" fill="none"/>
+      <path d="M-10 1.5L12 1L8 6H-8Z" fill={i%2?'#d95840':'#f7f1e3'}/>
+      <path d="M-6 1L8 1L6 3.5H-5Z" fill="#fff9eb"/>
+      {i%2===0?<path d="M0 1V-12L8 -1.5Z" fill="#fff8e8" stroke="#d4c19e" strokeWidth=".55"/>
+        :<rect x="-2.5" y="-3.5" width="7" height="4.5" rx="1" fill="#3a6a8c"/>}
     </g>)}
   </svg>
 })
 
-// Free-roaming pan & pinch/wheel zoom over the spacious 10-island archipelago.
+// Free-roaming horizontal & vertical pan + pinch/wheel zoom over the 2.65-screen archipelago.
 function useRoaming(area) {
   const ref=useRef(), contacts=useRef(new Map()), pos=useRef({x:0,y:0,k:1}), moved=useRef(false)
   const [away,setAway]=useState(false)
   const start=useRef({})
   function transform({x,y,k}){
     if(!ref.current)return
-    k=Math.min(1.85,Math.max(.72,k))
+    k=Math.min(1.8,Math.max(.75,k))
     const win=ref.current.parentElement
     const pw=ref.current.clientWidth, ph=ref.current.clientHeight
     const vw=win.clientWidth, vh=win.clientHeight
-    const maxX=Math.max(40,(pw*k - vw)/2 + 32)
-    const maxY=Math.max(40,(ph*k - vh)/2 + 32)
+    const maxX=Math.max(60,(pw*k - vw)/2 + 24)
+    const maxY=Math.max(24,(ph*k - vh)/2 + 20)
     pos.current={x:Math.max(-maxX,Math.min(maxX,x)),y:Math.max(-maxY,Math.min(maxY,y)),k}
     ref.current.style.transform=`translate3d(${pos.current.x}px,${pos.current.y}px,0) scale(${k})`
     setAway(!!(Math.abs(pos.current.x)>3||Math.abs(pos.current.y)>3||Math.abs(k-1)>.01))
@@ -127,13 +172,13 @@ function useRoaming(area) {
   function move(e){
     if(!contacts.current.has(e.pointerId))return
     contacts.current.set(e.pointerId,point(e))
-    const a=start.current,p=sample(), k=Math.max(.72,Math.min(1.85,a.old.k*p.d/a.d))
+    const a=start.current,p=sample(), k=Math.max(.75,Math.min(1.8,a.old.k*p.d/a.d))
     if(!moved.current&&Math.hypot(p.x-a.x,p.y-a.y)<5&&p.d===1)return
     moved.current=true
     transform({x:p.x+(a.old.x-a.x)*k/a.old.k,y:p.y+(a.old.y-a.y)*k/a.old.k,k})
   }
   function wheel(e){
-    const p=point(e), {x,y,k}=pos.current, s=Math.max(.72,Math.min(1.85,k*Math.exp(-e.deltaY*.002)))
+    const p=point(e), {x,y,k}=pos.current, s=Math.max(.75,Math.min(1.8,k*Math.exp(-e.deltaY*.002)))
     transform({x:p.x+(x-p.x)*s/k,y:p.y+(y-p.y)*s/k,k:s})
   }
   return {ref,away,reset,handlers:{onPointerDown:down,onPointerUp:up,onPointerCancel:up,onPointerMove:move,onWheel:wheel,
@@ -155,7 +200,7 @@ function Tutorial({finish,step,advance}){
       </div>
       <h2 className="heading">{['你的灯塔，你来掌灯','让一只纸船替你问好','星海已为你点亮'][step]}</h2>
       {step<2?<button className="text-start" ref={btn}>
-        <span className="block my-3 text-[14px] leading-6 text-[#d6e9f2]">{step===0?'点击海图顶部的灯塔开关，可随时放下或收起木栈桥。不想被打扰时，一键隐身。':'自由滑动探索这片海域的 10 座海岛，每天可放 5 只顺风纸船礼貌打招呼。'}</span>
+        <span className="block my-3 text-[14px] leading-6 text-[#d6e9f2]">{step===0?'点击海图顶部的灯塔开关，可随时放下或收起木栈桥。不想被打扰时，一键隐身。':'左右滑动探索这片海域的 12 座海岛，每天可放 5 只顺风纸船礼貌打招呼。'}</span>
         <span className="flex justify-end gap-1 items-center text-sm text-[#ffd68a] pb-2">下一步<ChevronRight size={16}/></span>
         <i className="tut-timer"/>
       </button>:<button className="primary mt-5" ref={btn} onClick={finish}>放下木栈桥，正式开岛！<Sparkles size={18}/></button>}
@@ -206,8 +251,8 @@ export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,
 
   const activeFilter=!!filter.score||filter.mood!==null
   const matches=p=>(stream===0||p.streams.includes(stream))&&(!activeFilter||p.score>=filter.score&&(filter.mood===null||p.mood===filter.mood))
-  const userIsles=neighbors.slice(0,8)
-  const nodes=[...userIsles,...campgrounds].slice(0,10)
+  const userIsles=neighbors.slice(0,9)
+  const nodes=[...userIsles,...partyIslands].slice(0,12)
   const coords=locations[area%locations.length]
   const visibleCount=nodes.filter(Boolean).length
   const empty=nodes.every(p=>!p||!matches(p))
@@ -248,27 +293,31 @@ export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,
           const used=new Set()
           return nodes.map((p,i)=>{
             if(!p)return null
-            const [x,y,scale=1]=coords[i]||[375,480,1]
-            const isFire=!!p.id
-            const theme=isFire?null:resolveIslandTheme(p,used)
+            const [x,y,scale=1]=coords[i]||[520,300,1]
+            const isParty=!!p.id
+            const theme=isParty?null:resolveIslandTheme(p,used)
             if(theme)used.add(theme.key)
             return <button key={`${area}-${p.name}`}
-              className={`map-node ${isFire?'fire':'isle'} ${matches(p)?'':'faded'}`}
-              aria-label={isFire?p.name+' '+p.count:p.name+' · '+p.score+'%'}
+              className={`map-node ${isParty?'fire party':'isle'} ${matches(p)?'':'faded'}`}
+              aria-label={isParty?p.name+' '+p.count:p.name+' · '+p.score+'%'}
               style={{
-                insetInlineStart:x/750*100+'%',
-                top:y/960*100+'%',
+                insetInlineStart:x/1040*100+'%',
+                top:y/600*100+'%',
                 '--s':scale,
-                animationDelay:`${i*45}ms`
+                zIndex:Math.round(scale*10),
+                animationDelay:`${i*40}ms`
               }}
               onClick={()=>open(p.id||'neighbor',p)}>
-              {!isFire?<>
-                <DioramaIsland theme={theme} mood={colors[p.mood]} weather={weather} className="node-art"/>
+              {!isParty?<>
+                <DioramaIsland theme={theme} lightType={p.lightType} weather={weather} seed={p.look?.seed??i} className="node-art"/>
                 <span className="map-tag"><i className="gem" style={{color:colors[p.mood]}}/>{p.name}<b>{p.score}%</b></span>
                 <span className="hobbies">{p.interests.slice(0,2).map((idx,j)=>{const Icon=interestIcons[idx];return <Icon key={idx} size={12} color={j?'#ffe09e':'#b6fff2'}/>})}</span>
               </>:<>
-                <DioramaCampfire tea={p.id==='tea'} weather={weather} className="node-art"/>
-                <span className={'map-tag '+p.id}>{p.id==='tea'?<Flower2 size={12}/>:<Flame size={12}/>}{p.name}<b>{p.count}</b></span>
+                <DioramaPartyIsland kind={p.id} weather={weather} className="node-art"/>
+                <span className={'map-tag '+p.id}>
+                  {p.id==='tea'?<Flower2 size={12}/>:p.id==='radio'?<Radio size={12}/>:<Flame size={12}/>}
+                  {p.name}<b>{p.count}</b>
+                </span>
               </>}
             </button>
           })

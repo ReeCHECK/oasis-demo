@@ -529,22 +529,22 @@ function Campfire({panel, me, close, notify, room, blocked=[]}) {
   const owner = host ? me : camp?.host
   const participants = camp ? [owner, ...guests.filter(p=>p.name!==owner.name)] : guests
   const seats = Array.from({length:4},(_,i)=>i===mySeat ? {...me,name:'我'} : i<joined ? participants[i] : null)
-  const place = panel==='tea' ? '女士贝壳湾 · 2 人旁听' : tea ? '女士贝壳湾' : camp?.theme==='chat' ? '海边闲聊' : '篝火海滩'
+  const place = panel==='tea' ? '女士贝壳湾 · 2 人旁听' : panel==='radio' ? '海风音乐电台舞台 · 听歌热聊' : tea ? '女士贝壳湾' : camp?.theme==='chat' ? '海边闲聊' : '篝火海滩'
   function sit(i) {
     setMySeat(i)
     notify('已入座，麦克风默认关闭')
   }
   const spec = lighthouseSpec(me)
   return <>
-    <h2 className="os-title os-room-title">{camp?.title || (tea?'女士星夜茶话会':'深夜 Ludo 4 人局')}</h2>
+    <h2 className="os-title os-room-title">{camp?.title || (tea?'女士星夜茶话会':panel==='radio'?'海风音乐电台派对':'深夜 Ludo 4 人局')}</h2>
     <p className="os-note mt-1" aria-live="polite">{place} · 频道 {spec.hz} · {seats.filter(Boolean).length}/4 席 · 模拟语音房</p>
     <div className="os-circle">
       {seats.map((p,i)=><Seat key={i} p={p} number={i+1} host={camp && i===0} onSit={seated ? undefined : ()=>sit(i)}
         muted={i===mySeat && muted} speaking={i===mySeat ? !muted : otherCount>0 && i===speaker+(host ? 1 : 0)}/>)}
       <Bonfire tea={tea} className="os-fire"/>
     </div>
-    {(tea || !game) && <Topic initial={tea ? 2 : me.mood}/>}
-    {game && <div className="os-game">
+    {(tea || panel==='radio' || !game) && <Topic initial={tea ? 2 : panel==='radio' ? 0 : me.mood}/>}
+    {game && panel!=='radio' && <div className="os-game">
       <Board steps={roll.steps}/>
       <div className="flex-1 min-w-0">
         <h3 className="font-semibold">{tea?'暖场小游戏':'Ludo 棋盘预览'}</h3>
@@ -575,7 +575,7 @@ export function Social(props) {
   const {panel,me,room} = props
   const View = {
     neighbor:Neighbor, match:Match, voice:Voice, bottle:Bottle,
-    quickLudo:Campfire, ludo:Campfire, tea:me.look.gender==='男' ? Boundary : Campfire,
+    quickLudo:Campfire, ludo:Campfire, radio:Campfire, tea:me.look.gender==='男' ? Boundary : Campfire,
     camp:room?.theme==='women' && me.look.gender==='男' ? Boundary : Campfire,
     boundary:Boundary
   }[panel]
