@@ -198,8 +198,8 @@ export function OceanMap({backHome,me,neighbors,lit,toggle,area,changeArea,open,
           </button>
         })}
         <button className="map-node home" onClick={()=>open('own')} aria-label="我的小岛">
-          <Island look={me.look} decor={me.decor} lit={lit} docked={!guide&&lit} variant={me.social} mood={colors[me.mood]} className="node-art"/>
-          <span className="map-tag"><i className="gem" style={{color:lit?colors[me.mood]:'#98b3d1'}}/>{lit?'我的小岛':'勿扰隐身'}</span>
+          <Island look={me.look} decor={me.decor} lit={lit} docked={!guide&&lit&&(me.dockMode||'open')==='open'} variant={me.social} mood={colors[me.mood]} className="node-art"/>
+          <span className="map-tag"><i className="gem" style={{color:lit?colors[me.mood]:'#98b3d1'}}/>{!lit?'勿扰隐身':me.dockMode==='bottle'?'柔光收信':'我的小岛'}</span>
         </button>
       </div>
       {empty&&<button className="no-hits" onClick={()=>open('filters')}>这片海域暂无匹配 · 调整筛选</button>}

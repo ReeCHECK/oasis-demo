@@ -287,24 +287,32 @@ export function Charm({number}) {
   return <svg viewBox="0 0 80 80" aria-hidden="true"><CharmArt number={number}/></svg>
 }
 
-function Beacon({mood}) {
+export function Beacon({mood, lit = true, lightType = 'pulse', luminosity = 72}) {
   const key = useId().replace(/:/g, '')
   const paint = id => `url(#${key}${id})`
-  const color = colors[mood] || '#ffe7ab'
-  return <svg viewBox="0 0 342 206" className="jy-beacon" aria-hidden="true" style={{color}}>
+  const qualityColor = lightType === 'warm' ? '#FFBE54' : lightType === 'cool' ? '#73C5FF' : '#56DED0'
+  const color = lit ? (mood != null ? colors[mood] : qualityColor) : '#748da8'
+  const beamOpacity = lit ? Math.max(.42, Math.min(.95, luminosity / 100)) : 0
+  return <svg viewBox="0 0 342 206" className={'jy-beacon' + (lit && lightType === 'pulse' ? ' is-pulse' : '')} aria-hidden="true" style={{color}}>
     <defs>
-      <radialGradient id={key+'haze'}><stop stopColor="currentColor" stopOpacity=".72"/><stop offset=".45" stopColor="currentColor" stopOpacity=".24"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
+      <radialGradient id={key+'haze'}><stop stopColor="currentColor" stopOpacity=".74"/><stop offset=".45" stopColor="currentColor" stopOpacity=".24"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></radialGradient>
       <linearGradient id={key+'tower'} x1="0" y1="0" x2="1" y2="0"><stop stopColor="#857882"/><stop offset=".35" stopColor="#fff4db"/><stop offset=".68" stopColor="#ffd7a3"/><stop offset="1" stopColor="#a8684b"/></linearGradient>
       <linearGradient id={key+'stripe'} x1="0" y1="0" x2="1" y2="0"><stop stopColor="#8f3d3e"/><stop offset=".38" stopColor="#ff8863"/><stop offset=".75" stopColor="#e86248"/><stop offset="1" stopColor="#89393c"/></linearGradient>
-      <linearGradient id={key+'light'}><stop stopColor="currentColor" stopOpacity=".58"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient>
+      <linearGradient id={key+'light'}><stop stopColor="currentColor" stopOpacity=".62"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient>
       <radialGradient id={key+'water'}><stop stopColor="#72f8df" stopOpacity=".62"/><stop offset=".55" stopColor="#2ad2c5" stopOpacity=".22"/><stop offset="1" stopColor="#14738e" stopOpacity="0"/></radialGradient>
       <linearGradient id={key+'rock'} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#6a7f96"/><stop offset="1" stopColor="#1c2c47"/></linearGradient>
     </defs>
     <SkyStars wide/>
-    <ellipse cx="171" cy="166" rx="170" ry="40" fill={paint('water')}/>
-    <circle cx="171" cy="53" r="62" fill={paint('haze')}/>
-    <path d="M183 47L334 0V82L183 57Z" fill={paint('light')} className="jy-sweep"/>
-    <path d="M183 50L340 7V83L183 55Z" fill={paint('light')} transform="translate(342 98) scale(-1)" opacity=".45"/>
+    <ellipse cx="171" cy="166" rx="170" ry="40" fill={paint('water')} opacity={lit ? 1 : .42}/>
+    {lit && <g opacity={beamOpacity}>
+      <circle cx="171" cy="53" r={lightType === 'warm' ? 72 : 62} fill={paint('haze')}/>
+      <path d={lightType === 'warm' ? 'M183 45L340 -6V88L183 59Z' : 'M183 47L334 4V76L183 57Z'} fill={paint('light')} className="jy-sweep"/>
+      <path d={lightType === 'warm' ? 'M183 48L340 0V88L183 57Z' : 'M183 50L340 9V78L183 55Z'} fill={paint('light')} transform="translate(342 98) scale(-1)" opacity={lightType === 'cool' ? .62 : .45}/>
+      {lightType === 'pulse' && <>
+        <circle cx="171" cy="51" r="24" fill="none" stroke="currentColor" strokeOpacity=".42" strokeWidth="1.2" strokeDasharray="4 4"/>
+        <circle cx="171" cy="51" r="40" fill="none" stroke="currentColor" strokeOpacity=".22" strokeWidth="1" strokeDasharray="3 6"/>
+      </>}
+    </g>}
     <g fill="none" strokeLinecap="round" stroke="#9dfff0">
       <ellipse cx="171" cy="161" rx="110" ry="19" strokeDasharray="37 7 17 10 61 3" opacity=".45"/>
       <ellipse cx="171" cy="160" rx="92" ry="14" strokeDasharray="13 2 25 8" opacity=".72"/>
@@ -323,16 +331,18 @@ function Beacon({mood}) {
     <circle cx="171" cy="106" r="2.6" fill="currentColor" stroke="#5c3633" strokeWidth="1.5"/>
     <circle cx="171" cy="86" r="2.6" fill="currentColor" stroke="#5c3633" strokeWidth="1.5"/>
     <path d="M148 60Q171 64 194 60L184 70Q171 73 158 70Z" fill="#61373d"/>
-    <rect x="159" y="39" width="24" height="22" rx="3" fill="currentColor"/>
+    <rect x="159" y="39" width="24" height="22" rx="3" fill={lit ? 'currentColor' : '#1b3152'}/>
     <path d="M149 39Q171 21 193 39Z" fill={paint('stripe')}/>
     <path d="M171 24V18M151 40H191M149 60Q171 64 193 60M150 61V54Q171 58 192 54V61M165 40V61M177 40V61" stroke="#573339" fill="none" strokeWidth="1.8" strokeLinecap="round"/>
     <circle cx="171" cy="16" r="3.2" fill="#ffd983"/>
-    <circle className="jy-glint" cx="171" cy="51" r="35" fill={paint('haze')}/>
-    <circle cx="171" cy="51" r="5.5" fill="#fffde4"/>
+    {lit && <>
+      <circle className="jy-glint" cx="171" cy="51" r="35" fill={paint('haze')}/>
+      <circle cx="171" cy="51" r="5.5" fill="#fffde4"/>
+    </>}
     <path d="M77 158Q97 143 121 150L128 161Q152 149 176 157Q200 146 216 151Q242 142 264 161Q222 167 166 174Z" fill={paint('rock')}/>
     <path d="M81 157Q97 145 118 150L105 159ZM125 161Q148 150 151 151L144 162ZM197 152Q209 144 227 148L220 156ZM243 144L254 152L245 159Z" fill="#a28f7b" opacity=".7"/>
     <path d="M79 162Q120 172 149 171M244 165L204 171" stroke="#a6fff0" fill="none" strokeWidth="2" strokeLinecap="round"/>
-    <ellipse cx="171" cy="182" rx="55" ry="11" fill={paint('haze')} opacity=".55"/>
+    <ellipse cx="171" cy="182" rx="55" ry="11" fill={paint('haze')} opacity={lit ? '.55' : '.16'}/>
     <path d="M148 175H194M160 179H185M166 184H178M169 189H180" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity=".75"/>
     <Star x={86} y={167} size={1.1}/><Star x={223} y={178} size={.83}/>
   </svg>

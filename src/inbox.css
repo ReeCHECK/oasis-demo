@@ -25,6 +25,8 @@
 .port-bond{font-size:10.5px;display:flex;align-items:center;gap:3px;color:#9de9dd;padding:3px 7px;border-radius:8px;background:rgba(58,202,172,.13);border:1px solid rgba(114,234,212,.16);line-height:1.25}
 .port-bond.bond-2{color:#ffc19a;background:rgba(255,136,68,.12);border-color:rgba(255,180,130,.18)}
 .port-bond.bond-3{color:#ffdc9c;background:rgba(248,192,97,.12);border-color:rgba(255,214,142,.2)}
+.port-spark{font-size:10px;display:inline-flex;align-items:center;gap:2px;padding:2px 6px;border-radius:8px;background:rgba(180,214,240,.08);border:1px solid rgba(180,214,240,.14);color:#a8c3d6;line-height:1.25;white-space:nowrap}
+.port-spark.is-lit{background:rgba(255,190,92,.16);border-color:rgba(255,214,132,.36);color:#ffde99}
 .port-excerpt{display:block;color:#aec5d2;margin-top:6px;font-size:13px}
 .port-stamp{display:flex;align-items:end;color:#8daac0;min-height:44px;flex-direction:column;gap:7px;font-size:11px;font-variant-numeric:tabular-nums}
 .port-stamp b{font-size:11px;height:18px;min-width:18px}

@@ -7,7 +7,7 @@ import {
 } from 'lucide-react'
 import { Avatar, Bonfire } from './Island'
 import { voices } from './voices'
-import { moods, colors as lanterns } from './data'
+import { dockModes, explainResonance, lightQualities, lighthouseSpec, moods, colors as lanterns, salvageCreatures } from './data'
 import './social.css'
 
 const interests = [
@@ -179,6 +179,8 @@ function Neighbor({me,person,boats,sendBoat,notify}) {
     setMode(i)
     if (i===1) take.record()
   }
+  const reasons = explainResonance(me, person)
+  const dockTag = dockModes.find(d => d.id === (person.dockMode || 'open'))?.name || '全亮 · 欢迎靠岸'
   const message = [question, take.demo ? '5 秒示例语音' : '5 秒语音', invitation][mode]
   return <>
     <div className="os-neighbor">
@@ -198,6 +200,16 @@ function Neighbor({me,person,boats,sendBoat,notify}) {
       })}
     </div>
     <VoiceCard clip={intro(person)} disabled={mode===1} notify={notify}/>
+    <div className="os-beacon-card">
+      <div className="os-beacon-head">
+        <span className="inline-flex items-center gap-1.5"><Sparkles size={13}/>{lightQualities[person.lightType||'pulse'].short}灯塔 · 照亮 {person.rangeNm||30} 海里 · {person.channelHz||'528.0 Hz'}</span>
+        {person.trusted && <span className="text-[var(--mint)] inline-flex items-center gap-1"><ShieldCheck size={12}/>守灯认证</span>}
+      </div>
+      {person.signal && <p className="os-beacon-signal">“{person.signal}”{person.morse && <span className="os-morse" dir="ltr"> · {person.morse}</span>}</p>}
+      <div className="os-beacon-reasons">
+        {reasons.map(r => <span key={r.tag} title={r.detail}>{r.tag}</span>)}
+      </div>
+    </div>
     <div className="os-object">
       <span>岛上摆件</span><Item size={17}/>{itemName}
     </div>
@@ -370,9 +382,10 @@ function Voice({me, person, close, notify}) {
     }
   },[remaining, close, notify])
   const time = n=> String(n).padStart(2,'0')
+  const spec = lighthouseSpec(me)
   return <>
     <h2 className="os-title">海风语音速配</h2>
-    <div className="os-note mt-1 mb-4">模拟连麦 · 不会调用麦克风</div>
+    <div className="os-note mt-1 mb-4">频道 {spec.hz} · 模拟连麦 · 不会调用麦克风</div>
     <Topic initial={me.mood}/>
     <div className="os-duo">
       <Seat p={person} speaking={playing}/>
@@ -408,12 +421,14 @@ const replies = [
   '不用急着把话说完，我们可以在这里多坐一会儿。',
   '我喜欢和朋友边玩边聊天，输赢倒是其次。'
 ]
-function Bottle({me,person,onConversation,close}) {
+function Bottle({me,person,onConversation,onSalvage,close}) {
   const [messages,setMessages] = useState([{mine:false,text:greetings[me.mood]}])
   const [draft,setDraft] = useState('')
+  const [loot] = useState(() => salvageCreatures[(person.look?.seed ?? 0 + me.mood) % salvageCreatures.length])
   const list = useRef(null)
   const save = useRef(null)
   const waiting = messages[messages.length-1].mine
+  useEffect(()=>{onSalvage?.(loot.id)},[loot.id])
   save.current = () => {
     if (messages.length>1) onConversation(person, messages)
   }
@@ -434,7 +449,14 @@ function Bottle({me,person,onConversation,close}) {
   }
   return <>
     <h2 className="os-title">灵魂文字漂流瓶</h2>
-    <p className="os-note mt-1">心情匹配 · {moods[me.mood]} · 模拟对话</p>
+    <p className="os-note mt-1">顺洋流打捞 · {person.channelHz||'528.0 Hz'} · 模拟对话</p>
+    <div className="os-salvage">
+      <Shell size={18} className="text-[var(--gold)] flex-none"/>
+      <div className="min-w-0">
+        <b>捞瓶奇遇：{loot.name}（{loot.kind}）</b>
+        <small>{loot.lore} 已收录到「礼物盒图鉴」</small>
+      </div>
+    </div>
     <div className="os-recipient">
       <div className="os-photo"><Avatar look={person.look} className="os-face"/></div>
       <div><b className="text-base">{person.name}</b><div className="os-matchscore">{person.score}% 同频</div></div>
@@ -512,9 +534,10 @@ function Campfire({panel, me, close, notify, room, blocked=[]}) {
     setMySeat(i)
     notify('已入座，麦克风默认关闭')
   }
+  const spec = lighthouseSpec(me)
   return <>
     <h2 className="os-title os-room-title">{camp?.title || (tea?'女士星夜茶话会':'深夜 Ludo 4 人局')}</h2>
-    <p className="os-note mt-1" aria-live="polite">{place} · {seats.filter(Boolean).length}/4 席 · 模拟语音房</p>
+    <p className="os-note mt-1" aria-live="polite">{place} · 频道 {spec.hz} · {seats.filter(Boolean).length}/4 席 · 模拟语音房</p>
     <div className="os-circle">
       {seats.map((p,i)=><Seat key={i} p={p} number={i+1} host={camp && i===0} onSit={seated ? undefined : ()=>sit(i)}
         muted={i===mySeat && muted} speaking={i===mySeat ? !muted : otherCount>0 && i===speaker+(host ? 1 : 0)}/>)}

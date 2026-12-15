@@ -1,7 +1,7 @@
 import React,{useEffect,useState} from 'react'
 import {ScanFace,TreePalm,ArrowRight,AudioLines,Ban,Check,ChevronDown,ChevronRight,ContactRound,LockKeyhole,
   LogOut,Mic,MicOff,Moon,PenLine,PhoneOff,Shell,ShieldCheck,Sparkles,Sun,UsersRound} from 'lucide-react'
-import {interests,colors,moods} from './data'
+import {interests,colors,moods,beaconBadge,lighthouseSpec,radarValues,salvageCreatures,traitNames} from './data'
 import {reward} from './squareData'
 import {Panorama} from './Panorama'
 import {Glint,Lantern,Stars} from './Sea'
@@ -13,27 +13,19 @@ import {Portrait} from './Inbox'
 import {Island} from './Island'
 import './profile.css'
 
-const traits=['共情','好奇','活力','自在','想象']
-function radarValues(me){
-  const base=[
-    [72,75,96,54,65],[87,68,66,79,94],[97,63,51,70,84],[69,82,52,97,74]
-  ][me.social]
-  const affinity=[4,2,4,1,0,0,3,2]
-  return base.map((value,i)=>Math.min(100,value+me.interests.filter(id=>affinity[id]===i).length*6))
-}
 function Radar({me}){
   const values=radarValues(me)
   function vertex(i,radius){
     const a=(i*.4-.5)*Math.PI
     return [81+radius*Math.cos(a),71+radius*Math.sin(a)]
   }
-  const shape=scale=>traits.map((_,i)=>vertex(i,scale*(values[i]??0)/100).join(',')).join(' ')
-  const ring=r=>traits.map((_,i)=>vertex(i,r).join(',')).join(' ')
-  return <svg viewBox="0 0 162 140" className="me-radar" role="img" aria-label={'五维同频雷达　'+traits.map((t,i)=>t+values[i]).join('，')}>
+  const shape=scale=>traitNames.map((_,i)=>vertex(i,scale*(values[i]??0)/100).join(',')).join(' ')
+  const ring=r=>traitNames.map((_,i)=>vertex(i,r).join(',')).join(' ')
+  return <svg viewBox="0 0 162 140" className="me-radar" role="img" aria-label={'五维同频雷达　'+traitNames.map((t,i)=>t+values[i]).join('，')}>
     {[12,24,36,48].map(r=><polygon key={r} points={ring(r)} fill="#65efe30a" stroke="#88e5f04d" strokeWidth=".8"/>)}
-    {traits.map((t,i)=><path key={t} d={'M81 71L'+vertex(i,48).join(' ')} stroke="#b6ddf24a" strokeDasharray="2 2"/>)}
+    {traitNames.map((t,i)=><path key={t} d={'M81 71L'+vertex(i,48).join(' ')} stroke="#b6ddf24a" strokeDasharray="2 2"/>)}
     <polygon points={shape(48)} stroke="#71ead5" strokeWidth="1.5" fill="#4ae2c042"/>
-    {traits.map((t,i)=>{
+    {traitNames.map((t,i)=>{
       const [x,y]=vertex(i,48*values[i]/100),[a,b]=vertex(i,65)
       return <g key={t}>
         <circle cx={x} cy={y} r="4.2" fill="#ffce7555"/><circle cx={x} cy={y} r="2.4" fill="#ffe29b"/>
@@ -51,6 +43,8 @@ export function Profile({me,open,toggle,lit,day,toggleDay,logout,sand,threads,ch
   const [island,showIsland]=useState(false)
   const mine=feed.filter(p=>p.own)
   const player=usePlayer(notify,panel)
+  const badge=beaconBadge(me)
+  const spec=lighthouseSpec(me)
   const stats=[[threads.length,'登岛好友',()=>choose(3)],[18,'收到贝壳',()=>open('gifts')],[sand,'我的星砂',()=>open('sand')],[mine.length,'海风瞬间',()=>document.getElementById('my-moments').scrollIntoView({behavior:'smooth'})]]
   return <section className="me-page arrive" aria-label="我的海岛主页">
     <div className={'me-hero'+(island?' me-wide':'')}>
@@ -77,9 +71,13 @@ export function Profile({me,open,toggle,lit,day,toggleDay,logout,sand,threads,ch
         <section>
           <span><ContactRound size={16}/>灵魂护照</span>
           <h2>{me.title}</h2>
+          <p className="me-wave">{spec.short} · {spec.luminosity}% 亮度 · {spec.hz}</p>
           <div className="me-tokens">
             {me.interests.map(i=><span key={i}>{interests[i].replace(' / 游戏','')}</span>)}
           </div>
+          <button className="me-beacon-btn" onClick={()=>open('beacon')}>
+            <Sparkles size={12}/>{me.signal||`${badge.topTrait}校准 · 灯塔台`}<ChevronRight size={13} className="rtl:rotate-180"/>
+          </button>
         </section>
         <Radar me={me}/>
       </div>
@@ -102,6 +100,7 @@ export function Profile({me,open,toggle,lit,day,toggleDay,logout,sand,threads,ch
 
 export function Gifts({me,setMe,sand,notify}){
   const received=[['fox','Layla'],['gull','Noah']]
+  const foundIds=Array.isArray(me.salvaged)?me.salvaged:['jelly']
   function equip(pet){
     setMe({decor:{...me.decor,pet}})
     notify(companions[pet]+' 已经在岛上等你了')
@@ -119,7 +118,18 @@ export function Gifts({me,setMe,sand,notify}){
       <div><b>{companions[pet]}</b><p className="note">{friend} 送给你</p></div>
       <button className="chip" aria-pressed={me.decor.pet===pet} onClick={()=>equip(pet)}>{me.decor.pet===pet?<><Check size={13}/>已上岛</>:'带上岛'}</button>
     </div>)}
-    <p className="note mt-4">贝壳和宠物为示例礼物，切换同伴会同步到海图。</p>
+    <h3 className="mt-5 mb-2">漂流瓶奇遇打捞图鉴（{foundIds.length}/{salvageCreatures.length}）</h3>
+    <div className="me-salvage">
+      {salvageCreatures.map(c=>{
+        const owned=foundIds.includes(c.id)
+        return <div key={c.id} className={'me-salvage-item'+(owned?' owned':'')}>
+          <b>{owned?c.name:'未打捞海域生物'}</b>
+          <span>{owned?c.kind:'捞起漂流瓶时概率相遇'}</span>
+          {owned&&<small>{c.lore}</small>}
+        </div>
+      })}
+    </div>
+    <p className="note mt-4">每次打捞或回复漂流瓶时，都会顺带捞起海流里的奇遇生物或道具。</p>
   </>
 }
 

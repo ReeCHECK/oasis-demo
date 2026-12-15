@@ -17,6 +17,7 @@ import {Inbox,Shallows,Archive} from './Inbox'
 import {ChatRoom} from './ChatRoom'
 import {Profile,PrivateAtoll,Safety,Gifts,VoicePrivacy} from './Profile'
 import {Workshop} from './Workshop'
+import {BeaconHub} from './Beacon'
 import {baseDecor,useHarbor} from './chatData'
 import {blankProfile,demoProfile,discover,personas,islandTitles,dateKey,read,save,freshFilter} from './data'
 
@@ -168,8 +169,10 @@ function App(){
     go(login?0:page-1)
   }
   function toggle(){
-    light(!lit)
-    notify(lit?'已收起木栈桥，进入勿扰隐身':'灯塔已点亮，欢迎靠岸')
+    const next=!lit
+    light(next)
+    if(profile)setMe({dockMode:next?'open':'quiet'})
+    notify(lit?'已收起木栈桥，进入勿扰潜航':'灯塔已点亮，欢迎靠岸')
   }
   function choose(i){
     if(i===2)return open('publish')
@@ -201,6 +204,7 @@ function App(){
       disconnect={()=>{harbor.disconnect(activeName);close()}}/>
   }
   const extras={
+    beacon:()=> <BeaconHub {...{me,setMe,lit,setLit:light,contacts,boats,open,close,notify}}/>,
     notes:()=> <Notes post={selection} {...{all,me,patch}} notes={reactions[selection.id]?.notes}/>,
     scope:()=> <SquareInfo panel={panel} post={selection} close={close}/>,
     sand:()=> <SquareInfo panel={panel} sand={sand}/>,
@@ -211,7 +215,7 @@ function App(){
     atoll:()=> <PrivateAtoll {...{me,setMe,threads,group,close,notify}}/>,
     gifts:()=> <Gifts {...{me,setMe,sand,notify}}/>,
     voicePrivacy:()=> <VoicePrivacy open={open}/>,
-    mood:()=> <ChooseMood me={me} change={mood=>{setMe({mood});close();notify('已点亮新的心情色')}}/>,
+    mood:()=> <ChooseMood me={me} open={open} change={mood=>{setMe({mood});close();notify('已点亮新的心情色')}}/>,
     filters:()=> <Filters map={map} filter={filter} apply={f=>{setFilter(f);close()}}/>,
   }
   return <Device>
@@ -222,7 +226,7 @@ function App(){
       {page>0&&page<=4&&<Journey customize={()=>open('face')} {...{page,me,update,next,notify}}/>}
       {page===5&&<Auth me={me} update={update} login={login} submit={enter} notify={notify}/>}
       {page===6&&<>
-        {tab===0&&!map&&!guide?<Home {...{all,contacts,feed,open,filter,lit,toggle,patch,reactions,panel}} showMap={()=>setMap(true)}
+        {tab===0&&!map&&!guide?<Home {...{me,all,contacts,feed,open,filter,lit,toggle,patch,reactions,panel}} showMap={()=>setMap(true)}
           goSquare={i=>{setChannel(i);tabTo(1)}}/>:
           tab===0?<OceanMap backHome={()=>setMap(false)} {...{me,neighbors,lit,toggle,area,open,boats,filter,guide}} changeArea={()=>{setArea((area+1)%3);notify('已驶入'+['琉璃湾','珊瑚湾','月光湾'][(area+1)%3])}}
             finish={()=>{showGuide(false);light(true);notify('欢迎靠岸，你的海岛已开放')}}/>:
@@ -233,7 +237,9 @@ function App(){
       </>}
     </main>
     {fullPanels[panel]?fullPanels[panel]():panel&&<Sheet key={panel} close={close}>
-      {extras[panel]?extras[panel]():<Social room={selection} onConversation={harbor.addBottle} {...{panel,open,close,person,me,boats,sendBoat,notify,blocked}}/>}
+      {extras[panel]?extras[panel]():<Social room={selection} onConversation={harbor.addBottle}
+        onSalvage={id=>{const prev=Array.isArray(current.salvaged)?current.salvaged:[];if(page===6&&!prev.includes(id))setMe({salvaged:[...prev,id]})}}
+        {...{panel,open,close,person,me,boats,sendBoat,notify,blocked}}/>}
     </Sheet>}
     {toast&&<div className="toast" key={toast} role="status"><span>{toast}</span></div>}
   </Device>

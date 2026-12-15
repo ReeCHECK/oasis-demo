@@ -1,10 +1,11 @@
 import React,{useState,useRef} from 'react'
-import {Shell,MessageCircle,ChevronUp,SlidersHorizontal,PenLine,RefreshCw,Map,Navigation,Moon,Radio} from 'lucide-react'
+import {Shell,MessageCircle,ChevronUp,ChevronRight,SlidersHorizontal,PenLine,RefreshCw,Map,Navigation,Moon,Radio} from 'lucide-react'
 import {Orbit} from './Orbit'
 import {Shortcuts} from './Shortcuts'
 import {Avatar} from './Island'
 import {Wordmark} from './Sea'
 import {elapsed} from './squareData'
+import {beaconBadge,colors,dockModes,effectiveDockMode,lighthouseSpec,moods} from './data'
 import './home.css'
 
 const entries=[
@@ -33,7 +34,7 @@ function Confession({post,open,reaction={},patch}){
     </footer>
   </article>
 }
-export function Home({all,contacts,feed,open,showMap,filter,goSquare,lit,toggle,patch,reactions,panel}){
+export function Home({me,all,contacts,feed,open,showMap,filter,goSquare,lit,toggle,patch,reactions,panel}){
   const [shift,rotate]=useState(0)
   const [latest,sort]=useState(false)
   const [reading,read]=useState(false)
@@ -46,6 +47,10 @@ export function Home({all,contacts,feed,open,showMap,filter,goSquare,lit,toggle,
   const journals=feed.filter(p=>p.type==='journal')
   const minutes=p=>p.own?(Date.now()-p.id)/60000:parseInt(p.time,10)*(p.time.includes('小时')?60:1)
   const stream=[...posts,...journals].sort((a,b)=>latest?minutes(a)-minutes(b):b.shells-a.shells)
+  const mode=effectiveDockMode(me,lit)
+  const modeLabel=dockModes.find(d=>d.id===mode)?.short||'开放靠岸'
+  const spec=lighthouseSpec(me||{})
+  const beaconColor=lit?(colors[me?.mood]??spec.color):'#7c94b0'
   function go(key){
     if(key==='journal')return list.current.scrollIntoView({block:'start',behavior:'smooth'})
     if(key==='voice')return open('voice')
@@ -65,6 +70,12 @@ export function Home({all,contacts,feed,open,showMap,filter,goSquare,lit,toggle,
         <span><i/><strong>{users.length}</strong>{filtered?' 位匹配岛友':' 位岛友在线'}</span>
         <button aria-label="旋转星海，换一批岛友" onClick={()=>rotate(shift+1)}><RefreshCw size={16}/></button>
       </div>
+      <button className="beacon-bar" onClick={()=>open('beacon')} aria-label="打开灯塔中枢：光质测试、摩斯光语与状态">
+        <i style={{color:beaconColor}}/>
+        <span className="beacon-state">{spec.short} · {modeLabel}</span>
+        <span className="beacon-text">{spec.hz} · {me?.signal||spec.morse}</span>
+        <span className="beacon-action">灯塔台<ChevronRight size={13} className="rtl:rotate-180"/></span>
+      </button>
     </div>
     <Shortcuts go={go}/>
     <section className={'whispers'+(reading?' reading':'')} ref={list}>

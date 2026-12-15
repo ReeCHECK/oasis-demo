@@ -55,14 +55,15 @@ export function Inbox({harbor,open,openThread}){
       </button>
       <div className="port-title"><h2>已登岛好友</h2><span><i/>{threads.filter(t=>t.online).length} 人在线</span></div>
       <div className="port-friends">
-        {threads.map(({name,person,messages,points,online,unread})=>{
+        {threads.map(({name,person,messages,points,online,unread,spark,litToday})=>{
           const {label,level}=bond(points)
           const Icon=[HeartHandshake,Flame,Moon][level-1]
           return <button key={name} onClick={()=>openThread(name)}>
             <Portrait {...{person,online}}/>
             <span className="flex-1 min-w-0">
-              <span className="flex items-center gap-2"><b>{name}</b>
+              <span className="flex items-center gap-1.5 flex-wrap"><b>{name}</b>
                 <span className={'port-bond bond-'+level}><Icon size={12}/>{label}</span>
+                <span className={'port-spark'+(litToday?' is-lit':'')} title="每日互照灯塔火花">{litToday?'🔥':'✨'} {spark}天</span>
               </span>
               <span className="port-excerpt truncate">{messages.at(-1)?.text}</span>
             </span>

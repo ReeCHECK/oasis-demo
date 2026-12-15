@@ -23,6 +23,11 @@
 .sea-stats i{background:#68f0ca;width:6px;height:6px;border-radius:50%;box-shadow:0 0 8px #49e9c688}
 .sea-stats button{width:34px;padding:0;color:#bed2ea}
 .sea-stats button[aria-pressed=true]{color:#74eee0}
+.beacon-bar{display:flex;align-items:center;gap:7px;width:calc(100% - 32px);max-width:400px;margin:10px auto 0;padding:8px 11px 8px 13px;border-radius:16px;background:linear-gradient(135deg,rgba(20,44,74,.74),rgba(13,27,50,.86));backdrop-filter:blur(12px);border:1px solid rgba(173,225,244,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(2,10,24,.3);font-size:12px;text-align:start}
+.beacon-bar i{width:8px;height:8px;border-radius:50%;flex:none;background:currentColor;box-shadow:0 0 10px currentColor}
+.beacon-state{color:#ffe1a0;font-weight:600;white-space:nowrap;flex:none}
+.beacon-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b8d2e4;font-size:11.5px}
+.beacon-action{display:inline-flex;align-items:center;gap:1px;color:#86f4de;font-size:11px;font-weight:600;flex:none;background:rgba(82,229,197,.12);padding:2px 7px;border-radius:999px;border:1px solid rgba(128,247,225,.22)}
 .orb-empty{position:absolute;top:42%;inset-inline:24%;background:#0c142acc;backdrop-filter:blur(12px);border:1px solid #cce6ff26;font-size:14px;padding:12px;border-radius:25px}
 .shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:76px 20px 76px;gap:10px;margin:15px 15px 0}
 .shortcuts button{display:flex;flex-direction:column;align-items:start;justify-content:center;isolation:isolate;position:relative;border-radius:20px;padding-inline-start:15px;overflow:hidden;text-align:start;transition:transform .2s,box-shadow .2s;color:white;border:1px solid #ffffff26;box-shadow:inset 0 1.5px 0 #ffffff40,0 10px 22px #0208164d}

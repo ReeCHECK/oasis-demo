@@ -15,10 +15,13 @@
 .me-passport section{flex:1;min-width:0}
 .me-passport section>span{display:flex;align-items:center;gap:6px;font-size:12px;color:#84e8d8;letter-spacing:.08em}
 .me-passport h2{font:700 19px/1.45 var(--display);letter-spacing:.04em;color:#ffdda1;margin:6px 0 0}
+.me-wave{font-size:11.5px;color:#a5d8e0;margin:3px 0 5px}
 .me-mood{display:flex;align-items:center;gap:7px;font-size:12px;color:#bdd8e2;min-height:32px;padding-inline:3px}
 .me-tokens{display:flex;justify-content:space-between;max-width:178px;gap:4px;margin-top:3px}
 .me-tokens span{font-size:10.5px;color:#deebee;text-align:center;white-space:nowrap}
 .me-tokens svg{width:32px;height:31px;margin:0 auto 2px}
+.me-beacon-btn{display:inline-flex;align-items:center;gap:4px;max-width:100%;margin-top:9px;padding:4px 9px;border-radius:999px;background:rgba(104,234,216,.12);border:1px solid rgba(128,247,225,.28);color:#aef9ea;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.me-beacon-btn svg{flex:none}
 .me-radar{width:46%;flex:none;padding-inline-start:3px}
 .me-grid{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .me-tile{isolation:isolate;position:relative;text-align:start;display:flex;flex-direction:column;padding:7px 14px 11px;border:1px solid rgba(181,210,237,.2);background:linear-gradient(145deg,rgba(69,68,96,.72),rgba(24,46,74,.86));backdrop-filter:blur(14px);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 8px 20px rgba(3,14,30,.28)}
@@ -39,6 +42,12 @@
 .me-present,.me-block{border-top:1px solid #aed3e726;display:flex;gap:11px;align-items:center;padding-block:10px;font-size:14px}
 .me-present>svg{width:27%}
 .me-present .chip,.me-block .chip,.me-block>span:last-child{margin-inline-start:auto}
+.me-salvage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.me-salvage-item{padding:10px 11px;border-radius:14px;background:rgba(255,255,255,.03);border:1px dashed rgba(173,225,244,.18);display:flex;flex-direction:column;gap:3px}
+.me-salvage-item.owned{border-style:solid;background:linear-gradient(135deg,rgba(44,108,128,.35),rgba(20,48,76,.55));border-color:rgba(130,247,219,.32)}
+.me-salvage-item b{font-size:13px;color:#dff6f5}
+.me-salvage-item span{font-size:10.5px;color:#88f0db}
+.me-salvage-item small{font-size:11px;line-height:1.45;color:#b8d1e0;margin-top:2px}
 .me-toggle{width:100%;min-height:76px;text-align:start;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #a6def31f;padding:13px 0}
 .me-toggle b{font-size:14px;font-weight:550}
 .me-toggle small{display:block;color:#b1cbdc;line-height:1.6;max-width:24em;margin-top:3px;font-size:12px}

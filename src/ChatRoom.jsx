@@ -22,10 +22,11 @@ const gifts = {
   shell:['贝壳灯','我把它挂到门口，等你下次靠岸。']
 }
 
-const Anchorage = memo(function Anchorage({me,person}){
+const Anchorage = memo(function Anchorage({me,person,litToday}){
   return <div className="cr-anchorage">
     <svg viewBox="0 0 320 92" className="cr-channel" aria-hidden="true">
-      <g fill="none" stroke="#76e9d7" strokeLinecap="round">
+      <g fill="none" stroke={litToday?'#ffd982':'#76e9d7'} strokeLinecap="round">
+        {litToday && <path d="M78 30Q160 6 242 30" stroke="#ffe49e" strokeWidth="2.4" opacity=".48"/>}
         <path d="M68 51 C140 105 172 6 251 55" strokeDasharray="2 6" strokeWidth="1.5" opacity=".75"/>
         <path d="M88 12h13m4 0h3M122 24h17m2 0h3M172 79h16m3 0h4M203 63h16M91 83h12M135 73h10M197 12h17" opacity=".35"/>
       </g>
@@ -467,8 +468,8 @@ export function ChatRoom({thread,me,close,notify,send,disconnect,block}){
         <button className="cr-icon" ref={more} aria-label="管理与退场" aria-expanded={menu} onClick={()=>{dismiss();manage(true)}}><Ellipsis size={23}/></button>
       </header>
       <div ref={log} className="cr-log" role="log" aria-label="聊天消息">
-        <Anchorage me={me} person={person}/>
-        <div className="cr-caption">{person.score?person.score+'% 同频 · ':''}双人海岛 · 模拟对话</div>
+        <Anchorage me={me} person={person} litToday={thread.litToday}/>
+        <div className="cr-caption">{person.score?person.score+'% 同频 · ':''}{thread.litToday?`🔥 今日双塔已互照 · 连续 ${thread.spark} 天火花`:`✨ 发消息续亮今日灯塔火花（已连续 ${thread.spark} 天）`}</div>
         {messages.map((m,i)=><Bubble key={i} message={m} index={i} {...{me,person,player,toggle}}/>)}
       </div>
       {panel&&<section key={panel} className="cr-panel" aria-label={title}>

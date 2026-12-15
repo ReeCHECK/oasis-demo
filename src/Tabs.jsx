@@ -16,8 +16,10 @@ export function Tabbar({me,tab,choose,guide,unread}){
       <span>{label}</span></button>)}
   </nav>
 }
-export function ChooseMood({me,change}){
-  return <><h2 className="heading mb-5">灯塔心情色</h2><div className="filter-choices mood-grid">{moods.map((m,i)=><button key={m} aria-pressed={me.mood===i} onClick={()=>change(i)}><i style={{color:colors[i]}} className="gem"/>{m}</button>)}</div></>
+export function ChooseMood({me,open,change}){
+  return <><h2 className="heading mb-5">灯塔心情色</h2><div className="filter-choices mood-grid">{moods.map((m,i)=><button key={m} aria-pressed={me.mood===i} onClick={()=>change(i)}><i style={{color:colors[i]}} className="gem"/>{m}</button>)}</div>
+    {open&&<button className="soft-btn w-full mt-4" onClick={()=>open('beacon')}>进入灯塔中枢 · 状态 / 暗号 / 频谱测试</button>}
+  </>
 }
 
 export function BoatLog({log,boats}){
